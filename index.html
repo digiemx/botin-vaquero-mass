@@ -109,6 +109,12 @@ footer .tag{font:400 clamp(13px,2.2vh,23px) var(--deco);letter-spacing:.05em;col
 .tool{border:0;border-radius:7px;padding:.45em .8em;font:700 clamp(13px,1.8vh,17px) var(--body);color:#f0d9a8;background:rgba(20,9,3,.6);box-shadow:inset 0 0 0 1.5px #8a6a35}
 .tool:hover{background:#3a1e0d}
 #exnote{font-size:14px;color:#f4b63a;font-style:italic}
+/* pie limpio: solo la frase y pantalla completa; la libreta se abre con 5 toques al farol derecho */
+footer #exnote,footer #b-setup{display:none}
+.lantern.r{pointer-events:auto;-webkit-tap-highlight-color:transparent;user-select:none}
+@media (min-width:1001px){footer{justify-content:center;position:relative}footer .tools{position:absolute;right:clamp(12px,2vw,40px);top:50%;transform:translateY(-50%)}}
+@media (max-width:700px){footer{justify-content:center}}
+#bk-h~#b-sound{margin-left:auto;margin-right:10px}
 /* ---------- escena de apertura ---------- */
 .ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;
   background:radial-gradient(60% 55% at 50% 52%,rgba(120,60,10,.55),rgba(8,3,1,.94) 70%)}
@@ -737,7 +743,7 @@ $('#w-again').onclick=closeWon;
 
 /* ---------- navegación ---------- */
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
- if(location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}
+ if(location.hash!=='#'+(v==='tombola'?'ruleta':v))try{history.replaceState(null,'','#'+(v==='tombola'?'ruleta':v))}catch(e){location.hash=(v==='tombola'?'ruleta':v)}
  if(v==='cofres')fit()}
 let wiping=false;
 function goWipe(v){const cur=$('.view.on');if(wiping||(cur&&cur.id==='view-'+v))return;if(reduce)return go(v);wiping=true;
@@ -746,7 +752,7 @@ function goWipe(v){const cur=$('.view.on');if(wiping||(cur&&cur.id==='view-'+v))
  setTimeout(()=>{w.className='on out'},1650);
  setTimeout(()=>{w.className='';wiping=false},2300)}
 $$('.tab').forEach(t=>t.onclick=()=>goWipe(t.dataset.v));
-addEventListener('hashchange',()=>go(location.hash==='#tombola'?'tombola':'cofres'));
+addEventListener('hashchange',()=>go(/^#(ruleta|tombola)$/.test(location.hash)?'tombola':'cofres'));
 
 /* ---------- libreta ---------- */
 const setup=$('#setup');
@@ -775,11 +781,15 @@ $('#w-reset').onclick=()=>{S.wheel.out=[];save();$('#m-tombola').textContent='To
 const sb=$('#b-sound');const sl=()=>sb.textContent='Sonido: '+(S.sound?'sí':'no');sl();
 sb.onclick=()=>{S.sound=!S.sound;save();sl();if(S.sound)sfx.tick()};
 $('#b-full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
+(()=>{let n=0,t0=0;const tap=()=>{const t=Date.now();if(t-t0>1600)n=0;t0=t;if(++n>=5){n=0;$('#b-setup').click()}};
+ const L=document.querySelector('.lantern.r');if(L)L.addEventListener('click',tap);
+ const h=document.querySelector('header h1,.top h1');if(h)h.addEventListener('click',()=>{if(!L||getComputedStyle(L).display==='none')tap()});
+ const x=$('#bk-x');if(x)x.parentNode.insertBefore($('#b-sound'),x)})();
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(setup.classList.contains('on'))closeBook();else if($('#won').classList.contains('on'))closeWon();else if(stage.classList.contains('on'))closeStage()});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{lights();fit()},80)});
 function deckle(){const p=[],j=k=>(Math.random()*k).toFixed(2);for(let x=0;x<=100;x+=2)p.push(x+'% '+j(1.4)+'%');for(let y=5;y<=95;y+=5)p.push((100-j(.5))+'% '+y+'%');for(let x=100;x>=0;x-=2)p.push(x+'% '+(100-j(1.4))+'%');for(let y=95;y>=5;y-=5)p.push(j(.5)+'% '+y+'%');return 'polygon('+p.join(',')+')'}
 $$('.card,.side,#grid').forEach(e=>e.style.setProperty('--deckle',deckle()));
-lights();renderGrid();renderWheel();go(location.hash==='#tombola'?'tombola':'cofres');
+lights();renderGrid();renderWheel();go(/^#(ruleta|tombola)$/.test(location.hash)?'tombola':'cofres');
 (function(){const i=$('#intro');let done=false;
  const end=()=>{if(done)return;done=true;i.classList.add('out');setTimeout(()=>i.classList.add('gone'),1200)};
  i.addEventListener('click',end);addEventListener('keydown',function k(e){if(done)return removeEventListener('keydown',k);if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();end()}});
