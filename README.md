@@ -1,0 +1,8 @@
+# El Botín del Vaquero · MASS Western Night
+
+Panel de juego para el evento MASS Western Night de Grupo MASS: una tómbola giratoria y un tablero de 27 cofres que se abren con animación y revelan un premio.
+
+- `index.html` es el panel completo en un solo archivo (fuentes incluidas). Se abre con doble clic o se publica tal cual en cualquier hosting estático.
+- `fuente/` tiene el HTML de trabajo y `build.cjs`, que incrusta las fuentes: `node fuente/build.cjs`.
+
+Los premios se escriben desde el botón "Poner premios" y se guardan en el navegador donde se use.

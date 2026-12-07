@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Botín del Vaquero</title>
+<meta name="claude:search" content="Panel de juego estilo western para MASS Western Night: una tómbola giratoria y un tablero de cofres numerados que se abren con animación y revelan un premio. Quien lo opera escribe los premios de cada cofre y de la tómbola, o los baraja al azar. Madera, latón, luces de cantina y carteles de se busca.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+/*FONTS*/
+:root{
+  /* Cantina de noche: pared de madera oscura, repisas miel, latón, rojo cantina, papel viejo. Tablero de 10 columnas con el letrero en las 3 primeras casillas. */
+  --wall:#1f1008; --wood:#7b4420; --wood-hi:#b9773a; --brass:#e9b949; --cream:#f8e6bb; --paper:#ecd5a0;
+  --rojo:#b3261e; --turq:#2f9c95; --ink:#2b1408; --cactus:#4f8f3a;
+  --display:"Rye","Sancreek",Georgia,serif; --deco:"Sancreek","Rye",Georgia,serif;
+  --body:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--wall);color:var(--cream);font-family:var(--body);font-weight:500;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+#app{position:relative;height:100%;display:flex;flex-direction:column;isolation:isolate}
+.wall{position:absolute;inset:0;z-index:-1;
+  background:
+   radial-gradient(120% 70% at 50% -10%,rgba(255,190,90,.30),transparent 60%),
+   radial-gradient(90% 90% at 50% 55%,transparent 55%,rgba(0,0,0,.62)),
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='900'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+   repeating-linear-gradient(90deg,#0d0603 0 3px,#3b1f10 3px 6px,#46260f 46px,#3a1e0e 118px,#4a2912 150px,#33190b 177px);
+}
+/* ---------- encabezado ---------- */
+.top{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,3vw,48px);padding:clamp(26px,5.4vh,60px) 16px 0;flex:none}
+#lights{position:absolute;left:0;top:0;width:100%;height:clamp(46px,9vh,96px);pointer-events:none;overflow:visible}
+.bulb{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}48%{opacity:.72}52%{opacity:.95}}
+.sign{position:relative;padding:clamp(10px,1.7vh,18px) clamp(22px,3.4vw,54px) clamp(8px,1.4vh,14px);border-radius:16px;text-align:center;
+  background:linear-gradient(#8a4d24,#5c2f14);box-shadow:inset 0 0 0 3px #3a1b0a,inset 0 0 0 6px #a9682f,inset 0 3px 0 6px rgba(255,220,160,.18),0 14px 30px rgba(0,0,0,.6)}
+.sign::before,.sign::after{content:"";position:absolute;left:20px;right:20px;height:12px;
+  background:radial-gradient(circle,#fff6d0 0 2.5px,#f4b63a 3.5px,rgba(244,182,58,0) 6px) 0 0/26px 12px repeat-x;filter:drop-shadow(0 0 5px #ffb53d);animation:chase 1.1s steps(2) infinite}
+.sign::before{top:-6px}.sign::after{bottom:-6px;animation-delay:.55s}
+@keyframes chase{50%{opacity:.55}}
+.sign h1{margin:0;font:400 clamp(22px,4.6vh,54px)/1 var(--display);color:var(--cream);letter-spacing:.02em;white-space:nowrap;
+  text-shadow:0 2px 0 #3a1b0a,0 4px 0 #2a1206,0 7px 12px rgba(0,0,0,.6)}
+.sign p{margin:.25em 0 0;font:400 clamp(12px,2.1vh,24px)/1 var(--deco);color:var(--brass);letter-spacing:.14em;white-space:nowrap;text-shadow:0 2px 0 #2a1206}
+.hat{position:absolute;left:-7%;top:-46%;width:clamp(70px,13vh,150px);transform:rotate(-14deg);filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
+.tabs{display:flex;gap:10px;align-self:flex-end;margin-bottom:-2px}
+.tab{position:relative;border:0;padding:.75em 1.1em .55em;font:400 clamp(12px,2vh,21px)/1 var(--deco);letter-spacing:.08em;color:#d9b98a;
+  background:linear-gradient(#6b3a1b,#4a2610);border-radius:8px 8px 0 0;box-shadow:inset 0 0 0 2px #2f1508,inset 0 2px 0 3px rgba(255,220,160,.12)}
+.tab::before,.tab::after{content:"";position:absolute;top:-16px;width:3px;height:18px;background:#1a0c05;box-shadow:1px 0 0 #6d5a3c}
+.tab::before{left:18%}.tab::after{right:18%}
+.tab[aria-selected="true"]{color:#2b1408;background:linear-gradient(#f4cf6d,#d99f2e);box-shadow:inset 0 0 0 2px #7a4d10,0 0 22px rgba(255,180,60,.45)}
+/* ---------- vistas ---------- */
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+#board{height:100%;overflow:auto;padding:clamp(8px,1.6vh,18px) clamp(10px,2vw,40px) 4px;display:flex;justify-content:center;align-items:safe center}
+#grid{display:grid;grid-template-columns:repeat(var(--cols),var(--cw));grid-auto-rows:var(--ch);
+  background:linear-gradient(transparent 0 84%,#d59652 84% 85.6%,#9b5a29 85.6% 87%,#5e3115 92.5%,rgba(0,0,0,.55) 92.5%,transparent 100%) 0 0/100% var(--ch) repeat-y}
+.chest{position:relative;border:0;background:none;padding:0;display:block;width:100%;height:100%;-webkit-tap-highlight-color:transparent}
+.chest svg{position:absolute;left:7%;width:86%;bottom:8.5%;overflow:visible;transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+.chest:not(.open):hover svg,.chest:not(.open):focus-visible svg{transform:translateY(-6%) rotate(-2deg) scale(1.06);filter:drop-shadow(0 0 14px rgba(255,190,70,.75))}
+.chest.open svg{filter:saturate(.45) brightness(.55)}
+.chest.open{cursor:help}
+.num{font:400 31px var(--display);fill:var(--cream);stroke:#2b1408;stroke-width:5px;paint-order:stroke;text-anchor:middle;stroke-linejoin:round}
+.num.in{font-size:26px;fill:#c9a36a;stroke-width:3px;opacity:.9}
+.block{grid-column:span var(--span);position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4%;padding:0 3% 0;height:100%}
+.block .cactus{height:74%;margin-bottom:calc(var(--ch)*.15);flex:none;filter:drop-shadow(0 6px 5px rgba(0,0,0,.5))}
+.poster{position:relative;flex:1;max-width:calc(var(--cw)*2.1);margin-bottom:calc(var(--ch)*.2);padding:7% 6% 6%;text-align:center;color:var(--ink);transform:rotate(-2deg);
+  background:radial-gradient(120% 120% at 30% 20%,#f6e4b6,#dcbd80);box-shadow:0 8px 16px rgba(0,0,0,.55),inset 0 0 0 2px rgba(90,50,20,.35),inset 0 0 26px rgba(120,70,20,.35)}
+.poster::before,.poster::after{content:"";position:absolute;top:5px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eee,#555 60%,#222)}
+.poster::before{left:7px}.poster::after{right:7px}
+.poster b{display:block;font:400 calc(var(--cw)*.2)/1 var(--display)}
+.poster i{display:block;font:400 calc(var(--cw)*.12)/1.1 var(--deco);font-style:normal;letter-spacing:.08em;color:var(--rojo);margin-top:.3em}
+.poster span{display:block;font:700 calc(var(--cw)*.105)/1.1 var(--body);margin-top:.55em;border-top:2px solid rgba(43,20,8,.5);padding-top:.45em}
+/* ---------- tómbola ---------- */
+#view-tombola{overflow:auto}
+.fair{min-height:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(16px,4vw,70px);padding:clamp(10px,2vh,24px) 16px}
+.wheelbox{position:relative;width:min(74vh,88vw,820px);aspect-ratio:1;flex:none;max-height:calc(100vh - 230px);max-width:calc(100vh - 230px);min-width:250px;min-height:250px}
+.wheelbox svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 22px rgba(0,0,0,.6))}
+#rot{transform-box:view-box;transform-origin:0 0;cursor:pointer}
+.wb{animation:chase 1s steps(2) infinite}.wb.b{animation-delay:.5s}
+.spinning .wb{animation-duration:.24s}
+#pointer{transform-box:view-box;transform-origin:0 -252px}
+.kick{animation:kick .09s ease-out}
+@keyframes kick{50%{transform:rotate(-16deg)}}
+.seg-t{font-family:var(--body);font-weight:700;text-anchor:end;dominant-baseline:central}
+.side{width:min(430px,92vw);color:var(--ink);padding:26px 26px 22px;transform:rotate(1deg);
+  background:radial-gradient(120% 120% at 30% 20%,#f6e4b6,#dcbd80);box-shadow:0 14px 26px rgba(0,0,0,.6),inset 0 0 0 2px rgba(90,50,20,.35),inset 0 0 40px rgba(120,70,20,.35)}
+.side h2{margin:0;font:400 clamp(30px,5vh,46px)/1 var(--display)}
+.side p{margin:.5em 0 1em;font-size:19px;line-height:1.3}
+.side h3{margin:1.2em 0 .3em;font:400 17px var(--deco);letter-spacing:.1em;color:var(--rojo);border-top:2px solid rgba(43,20,8,.5);padding-top:.7em}
+#hist{margin:0;padding:0;list-style:none;max-height:22vh;overflow:auto;font-size:18px;line-height:1.35}
+#hist li{text-decoration:line-through;text-decoration-color:var(--rojo);text-decoration-thickness:2px}
+#hist li.none{text-decoration:none;opacity:.7;font-style:italic}
+.btn{border:0;border-radius:10px;padding:.55em 1.2em .5em;font:400 clamp(20px,3.4vh,34px)/1 var(--display);color:var(--cream);letter-spacing:.03em;
+  background:linear-gradient(#cf3a2c,#8f1a14);box-shadow:inset 0 0 0 2px #5a0f0b,inset 0 3px 0 3px rgba(255,200,170,.25),0 6px 0 #4a0c09,0 12px 18px rgba(0,0,0,.5);text-shadow:0 2px 0 #4a0c09;transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(5px);box-shadow:inset 0 0 0 2px #5a0f0b,0 1px 0 #4a0c09}
+.btn[disabled]{filter:grayscale(.7) brightness(.7);cursor:default}
+.btn.alt{background:linear-gradient(#f4cf6d,#d99f2e);color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 2px #7a4d10,inset 0 3px 0 3px rgba(255,255,255,.3),0 6px 0 #6b430e,0 12px 18px rgba(0,0,0,.5)}
+.link{border:0;background:none;font:700 clamp(16px,2.3vh,21px) var(--body);color:var(--cream);text-decoration:underline;text-underline-offset:4px;padding:.5em .8em}
+/* ---------- pie ---------- */
+footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px clamp(12px,2vw,40px) 10px;flex-wrap:wrap}
+footer .tag{font:400 clamp(13px,2.2vh,23px) var(--deco);letter-spacing:.05em;color:#eac98a;text-shadow:0 2px 0 #170a04}
+.tools{display:flex;gap:8px;align-items:center}
+.tool{border:0;border-radius:7px;padding:.45em .8em;font:700 clamp(13px,1.8vh,17px) var(--body);color:#f0d9a8;background:rgba(20,9,3,.6);box-shadow:inset 0 0 0 1.5px #8a6a35}
+.tool:hover{background:#3a1e0d}
+#exnote{font-size:14px;color:#f4b63a;font-style:italic}
+/* ---------- escena de apertura ---------- */
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;
+  background:radial-gradient(60% 55% at 50% 52%,rgba(120,60,10,.55),rgba(8,3,1,.94) 70%)}
+.ov.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.plate{font:400 clamp(30px,7vh,76px)/1 var(--display);color:var(--cream);text-shadow:0 3px 0 #3a1b0a,0 6px 0 #1a0c05,0 0 30px rgba(255,180,60,.5);margin-bottom:2vh;transition:opacity .3s}
+.sc{position:relative;width:min(52vh,78vw,560px);aspect-ratio:200/170;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.sc>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sc .num{font-size:31px}
+#rays{position:absolute;left:-80%;top:-109%;width:260%;aspect-ratio:1;transform:scale(0);opacity:0;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,214,110,.5) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 28%,transparent 62%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 28%,transparent 62%)}
+.g-lid,.g-open,.g-gold,.g-lock{transform-box:view-box}
+.g-lid{transform-origin:100px 88px}.g-open{transform-origin:100px 88px;transform:scaleY(0)}
+.g-gold{transform-origin:100px 86px;transform:scale(0)}.g-lock{transform-origin:100px 80px}
+.sc.wait{animation:wob 1.5s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-2.2deg) translateY(-1%)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.2deg)}80%{transform:rotate(.8deg)}}
+.sc.go{animation:squash .6s ease-in-out}
+@keyframes squash{0%{transform:none}30%{transform:scale(1.07,.9) translateY(5%)}55%{transform:scale(.95,1.07) translateY(-4%)}100%{transform:none}}
+.sc.go .g-lock{animation:lock .6s ease-in forwards}
+@keyframes lock{0%,30%{transform:none}40%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}60%{transform:rotate(-8deg);opacity:1}100%{transform:translateY(90px) rotate(50deg);opacity:0}}
+.sc.go .g-lid{animation:lidA .16s .52s ease-in forwards}
+@keyframes lidA{to{transform:translateY(-4px) scaleY(.04)}}
+.sc.go .g-open{animation:lidB .5s .66s cubic-bezier(.2,1.9,.4,1) forwards}
+@keyframes lidB{to{transform:scaleY(1)}}
+.sc.go .g-gold{animation:gold .5s .72s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes gold{to{transform:scale(1)}}
+.sc.go #rays{animation:raysIn .7s .66s ease-out forwards,spin 26s .66s linear infinite}
+@keyframes raysIn{to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{rotate:360deg}}
+.sc.empty .g-gold{display:none}.sc.empty #rays{filter:grayscale(1) brightness(.6)}
+.ov.done .sc{transform:translateY(19vh) scale(.74)}
+.ov.done .plate{opacity:0}
+.card{position:absolute;left:50%;bottom:86%;width:min(190%,92vw);transform:translate(-50%,62%) scale(.12) rotate(-8deg);opacity:0;color:var(--ink);text-align:center;padding:clamp(18px,3.4vh,34px) clamp(18px,3vw,40px);
+  background:radial-gradient(120% 120% at 30% 15%,#f8e8bd,#ddbf83);box-shadow:0 20px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(90,50,20,.4),inset 0 0 0 9px #ead29b,inset 0 0 0 11px rgba(90,50,20,.4),inset 0 0 60px rgba(120,70,20,.35)}
+.sc.go .card{animation:card .8s 1.05s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes card{to{opacity:1;transform:translate(-50%,0) scale(1) rotate(-1.5deg)}}
+.card small{display:block;font:400 clamp(14px,2.4vh,24px) var(--deco);letter-spacing:.16em;color:var(--rojo)}
+.card em{display:block;font:400 clamp(22px,4.4vh,46px)/1.1 var(--display);font-style:normal;margin:.15em 0 .2em}
+.card strong{display:block;font:700 60px/1.05 var(--body);text-wrap:balance;overflow-wrap:anywhere;border-top:3px double rgba(43,20,8,.6);border-bottom:3px double rgba(43,20,8,.6);padding:.25em 0}
+.acts{position:absolute;left:0;right:0;bottom:clamp(14px,4vh,44px);display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.acts[hidden]{display:none}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none;width:100%;height:100%}
+/* resultado de tómbola */
+#won .card{position:relative;left:auto;bottom:auto;transform:none;opacity:1;width:min(900px,90vw);animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+#won .acts{position:static;margin-top:5vh}
+/* ---------- libreta (editor) ---------- */
+#setup{position:fixed;inset:0;z-index:40;display:none;background:rgba(8,3,1,.7)}
+#setup.on{display:block}
+.book{position:absolute;right:0;top:0;bottom:0;width:min(620px,100%);display:flex;flex-direction:column;color:var(--ink);background:linear-gradient(#f3e0b0,#e2c78d);box-shadow:-20px 0 40px rgba(0,0,0,.6);animation:slide .3s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.book header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 10px}
+.book h2{margin:0;font:400 30px var(--display)}
+.x{border:0;background:var(--ink);color:var(--cream);border-radius:6px;font:700 17px var(--body);padding:.4em .8em}
+.btabs{display:flex;gap:0;padding:0 22px;border-bottom:3px double rgba(43,20,8,.6)}
+.btabs button{border:0;background:none;color:var(--ink);font:400 19px var(--deco);letter-spacing:.08em;padding:.6em 1em;opacity:.55;border-bottom:4px solid transparent}
+.btabs button[aria-selected="true"]{opacity:1;border-color:var(--rojo)}
+.pane{flex:1;overflow:auto;padding:16px 22px 26px;display:none}
+.pane.on{display:block}
+.pane p{margin:0 0 12px;font-size:17px;line-height:1.35}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pane label{font-weight:700;font-size:17px}
+.pane input[type=number]{width:5em}
+.pane input,.pane textarea{font:500 17px var(--body);color:var(--ink);background:#fff7de;border:1.5px solid #8a6a35;border-radius:5px;padding:.4em .55em}
+.pane textarea{width:100%;min-height:150px;resize:vertical;line-height:1.4}
+.sb{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;font:700 16px var(--body);padding:.42em .8em}
+.sb:hover{background:rgba(43,20,8,.1)}
+.sb.go{background:var(--rojo);border-color:#5a0f0b;color:var(--cream)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 12px}
+.plist label{display:flex;align-items:center;gap:8px;font:400 17px var(--display)}
+.plist label span{width:2.2em;text-align:right;flex:none}
+.plist input{flex:1;min-width:0}
+.plist label.was input{background:#d9c594;text-decoration:line-through}
+.masked .plist input{color:transparent;caret-color:transparent;background:repeating-linear-gradient(45deg,#cdb37a 0 8px,#bfa468 8px 16px);pointer-events:none}
+.msg{font-weight:700;color:var(--rojo);min-height:1.3em}
+details{margin:0 0 14px}
+summary{font-weight:700;cursor:pointer;font-size:17px;margin-bottom:8px}
+@media (max-width:700px){.hat{display:none}.tabs{width:100%;justify-content:center}.top{flex-wrap:wrap}footer .tag{display:none}}
+@media (prefers-reduced-motion:reduce){.bulb,.sign::before,.sign::after,.wb,.sc.wait{animation:none}}
+</style>
+</head>
+<body>
+<!-- piezas del cofre -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#96531f"/><stop offset=".5" stop-color="#7a4018"/><stop offset="1" stop-color="#52290f"/></linearGradient>
+  <linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0762f"/><stop offset=".45" stop-color="#96531f"/><stop offset="1" stop-color="#6a3615"/></linearGradient>
+  <linearGradient id="gB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a17"/><stop offset=".3" stop-color="#ffe08a"/><stop offset=".6" stop-color="#e2a936"/><stop offset="1" stop-color="#8a5a12"/></linearGradient>
+  <linearGradient id="gBv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#dfa633"/><stop offset="1" stop-color="#8a5a12"/></linearGradient>
+  <linearGradient id="gI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1c1c"/><stop offset="1" stop-color="#2c0a0a"/></linearGradient>
+  <radialGradient id="gG" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#ffd14a"/><stop offset="1" stop-color="#c98a14"/></radialGradient>
+  <clipPath id="cpL"><path d="M10 88V58C10 34 34 22 100 22s90 12 90 36v30z"/></clipPath>
+  <symbol id="c-body" viewBox="0 0 200 170" overflow="visible">
+    <rect x="14" y="82" width="172" height="76" rx="5" fill="url(#gW)" stroke="#2b1408" stroke-width="2.5"/>
+    <path d="M15 108H185M15 133H185" stroke="#2f1508" stroke-width="2" opacity=".7"/>
+    <path d="M15 110.5H185M15 135.5H185M16 85H184" stroke="#e0a060" stroke-width="1.2" opacity=".3"/>
+    <rect x="31" y="82" width="20" height="76" fill="url(#gB)" stroke="#5a3a0c" stroke-width="1.5"/>
+    <rect x="149" y="82" width="20" height="76" fill="url(#gB)" stroke="#5a3a0c" stroke-width="1.5"/>
+    <rect x="13" y="147" width="174" height="12" rx="3" fill="url(#gBv)" stroke="#5a3a0c" stroke-width="1.5"/>
+    <g fill="#6b4410"><circle cx="41" cy="97" r="2.6"/><circle cx="41" cy="121" r="2.6"/><circle cx="159" cy="97" r="2.6"/><circle cx="159" cy="121" r="2.6"/><circle cx="22" cy="153" r="2"/><circle cx="178" cy="153" r="2"/><circle cx="100" cy="153" r="2"/></g>
+    <g fill="#fff3c4" opacity=".8"><circle cx="40.2" cy="96.2" r="1"/><circle cx="40.2" cy="120.2" r="1"/><circle cx="158.2" cy="96.2" r="1"/><circle cx="158.2" cy="120.2" r="1"/></g>
+  </symbol>
+  <symbol id="c-lid" viewBox="0 0 200 170" overflow="visible">
+    <path d="M10 88V58C10 34 34 22 100 22s90 12 90 36v30z" fill="url(#gL)" stroke="#2b1408" stroke-width="2.5"/>
+    <g clip-path="url(#cpL)">
+      <path d="M8 52C40 40 70 38 100 38s60 2 92 14M8 68H192" stroke="#3a1a09" stroke-width="2" fill="none" opacity=".6"/>
+      <rect x="31" y="18" width="20" height="72" fill="url(#gB)" stroke="#5a3a0c" stroke-width="1.5"/>
+      <rect x="149" y="18" width="20" height="72" fill="url(#gB)" stroke="#5a3a0c" stroke-width="1.5"/>
+      <path d="M24 44C40 31 66 28 100 28s60 3 76 16" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".2"/>
+    </g>
+    <rect x="9" y="77" width="182" height="12" rx="3" fill="url(#gBv)" stroke="#5a3a0c" stroke-width="1.5"/>
+    <g fill="#6b4410"><circle cx="41" cy="40" r="2.4"/><circle cx="159" cy="40" r="2.4"/><circle cx="41" cy="62" r="2.4"/><circle cx="159" cy="62" r="2.4"/></g>
+  </symbol>
+  <symbol id="c-lock" viewBox="0 0 200 170" overflow="visible">
+    <path d="M86 72h28v23a14 14 0 0 1-28 0z" fill="url(#gBv)" stroke="#4a2d08" stroke-width="2"/>
+    <circle cx="100" cy="88" r="3.8" fill="#241003"/><path d="M98.2 89h3.6l1.6 9h-6.8z" fill="#241003"/>
+    <path d="M90 76h6" stroke="#fff6d0" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  </symbol>
+  <symbol id="c-open" viewBox="0 0 200 170" overflow="visible">
+    <path d="M17 88V46C17 20 40 8 100 8s83 12 83 38v42z" fill="url(#gI)" stroke="url(#gBv)" stroke-width="7"/>
+    <path d="M17 88V46C17 20 40 8 100 8s83 12 83 38v42z" fill="none" stroke="#2b1408" stroke-width="2"/>
+    <path d="M40 86V26M160 86V26" stroke="#1d0606" stroke-width="16" opacity=".45"/>
+    <path d="M26 40C40 22 66 17 100 17" stroke="#ff9d8a" stroke-width="3" fill="none" opacity=".18" stroke-linecap="round"/>
+    <rect x="16" y="76" width="168" height="16" rx="4" fill="#120602"/>
+  </symbol>
+  <symbol id="c-gold" viewBox="0 0 200 170" overflow="visible">
+    <path d="M22 90C26 66 60 54 100 54s74 12 78 36z" fill="url(#gG)" stroke="#8a5a12" stroke-width="1.5"/>
+    <g fill="#ffe89a" stroke="#a36f12" stroke-width="1.2"><ellipse cx="62" cy="70" rx="13" ry="5.5"/><ellipse cx="96" cy="60" rx="13" ry="5.5"/><ellipse cx="134" cy="68" rx="13" ry="5.5"/><ellipse cx="112" cy="76" rx="13" ry="5.5"/><ellipse cx="78" cy="80" rx="13" ry="5.5"/><ellipse cx="44" cy="82" rx="11" ry="5"/><ellipse cx="156" cy="81" rx="11" ry="5"/><ellipse cx="80" cy="50" rx="11" ry="10" transform="rotate(-20 80 50)"/><ellipse cx="124" cy="52" rx="10" ry="9.5" transform="rotate(14 124 52)"/></g>
+    <g fill="#fff"><path d="M96 44l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M146 60l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/><path d="M52 62l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/></g>
+  </symbol>
+</defs>
+</svg>
+
+<div id="app">
+  <div class="wall"></div>
+  <header class="top">
+    <svg id="lights" aria-hidden="true"></svg>
+    <div class="sign">
+      <svg class="hat" viewBox="0 0 160 100" aria-hidden="true">
+        <ellipse cx="80" cy="72" rx="78" ry="20" fill="#5b3115"/>
+        <path d="M2 70C20 96 140 96 158 70C140 84 20 84 2 70z" fill="#3d1f0c"/>
+        <path d="M40 70C40 30 52 10 66 10c8 0 10 8 14 8s6-8 14-8c14 0 26 20 26 60C104 80 56 80 40 70z" fill="#8a4d22"/>
+        <path d="M66 10c8 0 10 8 14 8s6-8 14-8c8 0 14 8 18 20C100 22 60 22 48 30 52 18 58 10 66 10z" fill="#a9662f"/>
+        <path d="M40 62C56 72 104 72 120 62v10C104 82 56 82 40 72z" fill="#2b1408"/>
+        <path d="M80 64l2.2 5.4 5.8.4-4.5 3.7 1.5 5.6-5-3.1-5 3.1 1.5-5.6-4.5-3.7 5.8-.4z" fill="#e9b949"/>
+      </svg>
+      <h1>El Botín del Vaquero</h1>
+      <p>★ MASS WESTERN NIGHT ★</p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" id="t-tombola" data-v="tombola">La Tómbola</button>
+      <button class="tab" role="tab" id="t-cofres" data-v="cofres">Los Cofres</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="view" id="view-cofres" aria-labelledby="t-cofres"><div id="board"><div id="grid"></div></div></section>
+    <section class="view" id="view-tombola" aria-labelledby="t-tombola">
+      <div class="fair">
+        <div class="wheelbox" id="wheelbox"><svg id="wheel" viewBox="-270 -280 540 560" role="img" aria-label="Tómbola"></svg></div>
+        <div class="side">
+          <h2>La Tómbola</h2>
+          <p>Que gire la suerte. Lo que marque la flecha es lo que toca.</p>
+          <button class="btn" id="spin">¡Girar!</button>
+          <h3>YA SALIERON</h3>
+          <ul id="hist"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="tag">¡Que la suerte te elija… y tú elijas tu premio!</div>
+    <div class="tools">
+      <span id="exnote"></span>
+      <button class="tool" id="b-sound">Sonido: sí</button>
+      <button class="tool" id="b-full">Pantalla completa</button>
+      <button class="tool" id="b-setup">Poner premios</button>
+    </div>
+  </footer>
+</div>
+
+<!-- apertura de cofre -->
+<div class="ov" id="stage" role="dialog" aria-modal="true" aria-labelledby="plate">
+  <div class="plate" id="plate">Cofre 1</div>
+  <div class="sc" id="sc">
+    <div id="rays"></div>
+    <svg viewBox="0 0 200 170"><g class="g-open"><use href="#c-open"/></g><g class="g-gold"><use href="#c-gold"/></g></svg>
+    <div class="card" id="card"><small id="c-small">COFRE 1</small><em id="c-em">¡Te llevas!</em><strong id="c-prize"></strong></div>
+    <svg viewBox="0 0 200 170"><use href="#c-body"/><g class="g-lid"><use href="#c-lid"/><text class="num" id="s-num" x="100" y="64">1</text></g><g class="g-lock"><use href="#c-lock"/></g></svg>
+  </div>
+  <div class="acts" id="a-pre"><button class="btn" id="open">Abrir el cofre</button><button class="link" id="other">Elegir otro</button></div>
+  <div class="acts" id="a-post" hidden><button class="btn alt" id="next-t">Girar la tómbola</button><button class="link" id="next-c">Seguir en los cofres</button></div>
+</div>
+
+<!-- resultado de tómbola -->
+<div class="ov" id="won" role="dialog" aria-modal="true">
+  <div class="card"><small>LA TÓMBOLA DICE</small><strong id="w-text"></strong></div>
+  <div class="acts"><button class="btn alt" id="w-cofres">Elegir cofre</button><button class="link" id="w-again">Girar otra vez</button></div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<!-- libreta de premios -->
+<div id="setup" role="dialog" aria-modal="true" aria-labelledby="bk-h">
+  <div class="book">
+    <header><h2 id="bk-h">Libreta de premios</h2><button class="x" id="bk-x">Cerrar</button></header>
+    <div class="btabs" role="tablist"><button role="tab" data-p="p-cofres" aria-selected="true">COFRES</button><button role="tab" data-p="p-tombola" aria-selected="false">TÓMBOLA</button></div>
+    <div class="pane on" id="p-cofres">
+      <p>Escribe qué premio guarda cada cofre. Tú eliges dónde va cada uno, o los barajas al azar para que nadie sepa.</p>
+      <div class="row"><label for="n-chests">Cofres en el tablero</label><input type="number" id="n-chests" min="1" max="80"><button class="sb" id="n-apply">Cambiar cantidad</button></div>
+      <div class="row"><button class="sb go" id="shuffle">Barajar al azar y ocultar</button><button class="sb" id="mask">Ocultar premios</button><button class="sb" id="closeall">Cerrar todos los cofres</button></div>
+      <details><summary>Pegar una lista completa</summary>
+        <textarea id="bulk" placeholder="Un premio por renglón. El primero va al cofre 1, el segundo al 2…"></textarea>
+        <div class="row" style="margin-top:8px"><button class="sb" id="bulk-go">Repartir en orden</button></div>
+      </details>
+      <div class="msg" id="m-cofres"></div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div class="pane" id="p-tombola">
+      <p>Una casilla por renglón: premios, nombres o mesas. Lo que escribas aparece en la rueda.</p>
+      <textarea id="w-items" style="min-height:300px"></textarea>
+      <div class="row" style="margin-top:10px"><input type="checkbox" id="w-remove"><label for="w-remove">Quitar de la rueda lo que ya salió</label></div>
+      <div class="row"><button class="sb go" id="w-save">Guardar tómbola</button><button class="sb" id="w-reset">Regresar las que ya salieron</button></div>
+      <div class="msg" id="m-tombola"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='botin-vaquero-v1';
+const EX=['Kit parrillero','Bocina Bluetooth','Audífonos inalámbricos','Tarjeta de regalo $500','Termo de acero','Cena para dos','Power bank','Mochila de viaje','Freidora de aire','Cafetera','Sombrero vaquero','Smartwatch'];
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+function fresh(){return{chests:Array.from({length:27},(_,i)=>({p:EX[i%EX.length],o:0})),wheel:{items:EX.slice(0,10),out:[],remove:true},sound:true,masked:false,example:true}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.chests)||!S.wheel)S=fresh();if(S.example&&S.chests.length===37)S.chests.length=27;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- sonido ---------- */
+let AC;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,t0,d,type='sine',v=.2,f2){if(!S.sound)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(t0,d,v=.3,fq=900){if(!S.sound)return;try{const c=ac(),b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+t0)}catch(e){}}
+const sfx={tick:()=>tone(1500,0,.03,'square',.07,700),
+ pick:()=>{tone(180,0,.12,'triangle',.25,90);noise(0,.08,.2,500)},
+ open:()=>{tone(300,.05,.4,'sawtooth',.05,520);noise(.5,.25,.5,400);tone(90,.5,.3,'sine',.5,45);[523,659,784,1047,1319].forEach((f,i)=>tone(f,.7+i*.09,.5,'triangle',.16));for(let i=0;i<14;i++)tone(2200+Math.random()*2600,.75+Math.random()*1.3,.12,'sine',.05)},
+ win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.45,'triangle',.18))};
+
+/* ---------- confeti y monedas ---------- */
+const fx=$('#fx'),cx=fx.getContext('2d');let P=[],raf=0;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function burst(x,y,n,kind){if(reduce)n=Math.round(n/4);const d=devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);
+ const cols=['#b3261e','#e9b949','#f8e6bb','#2f9c95','#d9742b'];
+ for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=9+Math.random()*17,coin=kind==='coins'?Math.random()<.7:Math.random()<.15;
+  P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:coin?7+Math.random()*7:5+Math.random()*6,s:Math.random()*6,vs:.15+Math.random()*.3,coin,c:cols[rnd(cols.length)],rot:Math.random()*6,life:0})}
+ if(!raf)raf=requestAnimationFrame(step)}
+function step(){cx.clearRect(0,0,innerWidth,innerHeight);
+ P=P.filter(p=>p.y<innerHeight+40&&p.life<260);
+ for(const p of P){p.life++;p.vy+=.42;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.s+=p.vs;p.rot+=.08;
+  cx.save();cx.translate(p.x,p.y);
+  if(p.coin){const w=Math.abs(Math.cos(p.s));cx.scale(Math.max(.12,w),1);cx.beginPath();cx.arc(0,0,p.r,0,7);cx.fillStyle='#f6c744';cx.fill();cx.lineWidth=2;cx.strokeStyle='#a36f12';cx.stroke();cx.beginPath();cx.arc(0,0,p.r*.55,0,7);cx.strokeStyle='#fff1b0';cx.stroke()}
+  else{cx.rotate(p.rot);cx.scale(1,Math.cos(p.s));cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r*.5,p.r*2,p.r)}
+  cx.restore()}
+ raf=P.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
+
+/* ---------- luces ---------- */
+function lights(){const s=$('#lights'),W=s.clientWidth,H=s.clientHeight,n=Math.max(3,Math.round(W/330));let d='',b='';
+ for(let i=0;i<n;i++){const x0=W*i/n,x1=W*(i+1)/n,sag=H*.62;d+=`M${x0} 4Q${(x0+x1)/2} ${sag*2} ${x1} 4`;
+  const k=Math.max(4,Math.round((x1-x0)/62));for(let j=1;j<k;j++){const t=j/k,x=x0+(x1-x0)*t,y=4+2*(1-t)*t*(sag*2-4);
+   b+=`<g class="bulb" style="animation-delay:${-(i*7+j*3)%13*.4}s"><circle cx="${x}" cy="${y+12}" r="22" fill="url(#lg)"/><rect x="${x-3}" y="${y}" width="6" height="6" fill="#2a1a10"/><circle cx="${x}" cy="${y+12}" r="6.5" fill="#fff4c9"/></g>`}}
+ s.innerHTML=`<defs><radialGradient id="lg"><stop offset="0" stop-color="#ffc85a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient></defs><path d="${d}" fill="none" stroke="#120904" stroke-width="2.5"/>${b}`}
+
+/* ---------- tablero de cofres ---------- */
+const grid=$('#grid');
+const chestSvg=(i,open)=>`<svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="161" rx="90" ry="7" fill="#000" opacity=".5"/>${open?`<use href="#c-open"/><text class="num in" x="100" y="58">${i+1}</text><use href="#c-body"/>`:`<use href="#c-body"/><use href="#c-lid"/><use href="#c-lock"/><text class="num" x="100" y="64">${i+1}</text>`}</svg>`;
+function renderGrid(){const left=S.chests.filter(c=>!c.o).length;
+ grid.innerHTML=`<div class="block"><svg class="cactus" viewBox="0 0 90 150" aria-hidden="true"><path d="M45 118V30a14 14 0 0 1 28 0" fill="none"/><rect x="31" y="14" width="28" height="108" rx="14" fill="#4f8f3a" stroke="#234a17" stroke-width="2.5"/><path d="M31 76H22a10 10 0 0 1-10-10V48a7 7 0 0 1 14 0v14h5zM59 88h9a10 10 0 0 0 10-10V58a7 7 0 0 0-14 0v16h-5z" fill="#4f8f3a" stroke="#234a17" stroke-width="2.5"/><path d="M40 22v94M50 22v94" stroke="#234a17" stroke-width="1.5" opacity=".5"/><circle cx="45" cy="13" r="6" fill="#e2566b"/><circle cx="45" cy="13" r="2.4" fill="#f6c744"/><path d="M22 118h46l-5 30H27z" fill="#b65a2c" stroke="#5e2a10" stroke-width="2.5"/><rect x="18" y="112" width="54" height="11" rx="3" fill="#cf6d38" stroke="#5e2a10" stroke-width="2.5"/></svg><div class="poster"><b>Cofre del botín</b><i>ELIGE EL TUYO</i><span>${left===0?'No queda ninguno':left===1?'Queda 1 cofre':'Quedan '+left+' cofres'}</span></div></div>`+
+ S.chests.map((c,i)=>`<button class="chest${c.o?' open':''}" data-i="${i}" aria-label="Cofre ${i+1}${c.o?', ya abierto':''}">${chestSvg(i,c.o)}</button>`).join('');
+ $('#exnote').textContent=S.example?'Premios de ejemplo':'';fit()}
+function fit(){const b=$('#board'),cs=getComputedStyle(b),W=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),N=S.chests.length,R=.96;
+ if(W<=0||H<=0)return;let best={cw:0};
+ for(let c=3;c<=14;c++){const sp=Math.min(3,c),rows=Math.ceil((N+sp)/c);let cw=W/c;if(rows*cw*R>H)cw=H/rows/R;if(cw>best.cw+.5)best={cw,c,sp}}
+ if(best.cw<92){const c=Math.max(3,Math.floor(W/104));best={c,sp:Math.min(3,c),cw:W/c}}
+ grid.style.setProperty('--cols',best.c);grid.style.setProperty('--span',best.sp);grid.style.setProperty('--cw',Math.floor(best.cw)+'px');grid.style.setProperty('--ch',Math.floor(best.cw*R)+'px')}
+grid.addEventListener('click',e=>{const b=e.target.closest('.chest');if(b)pick(+b.dataset.i)});
+
+/* ---------- escena ---------- */
+const stage=$('#stage'),sc=$('#sc');let cur=-1,busy=false;
+function fitPrize(el,max){let f=max;el.style.fontSize=f+'px';const lim=innerHeight*.3;while(f>20&&(el.scrollHeight>lim||el.scrollWidth>el.clientWidth+1)){f-=3;el.style.fontSize=f+'px'}}
+function pick(i){cur=i;const c=S.chests[i],empty=!c.p.trim();
+ $('#plate').textContent='Cofre '+(i+1);$('#s-num').textContent=i+1;$('#c-small').textContent='COFRE '+(i+1);
+ $('#c-em').textContent=empty?'¡Puro polvo, vaquero!':'¡Te llevas!';$('#c-prize').textContent=empty?'Este cofre venía vacío':c.p;
+ stage.classList.remove('done');sc.className='sc'+(empty?' empty':'');void sc.offsetWidth;
+ stage.classList.add('on');fitPrize($('#c-prize'),Math.min(96,innerHeight*.1));
+ if(c.o){sc.classList.add('go');stage.classList.add('done');$('#a-pre').hidden=true;$('#a-post').hidden=false;$('#next-c').focus()}
+ else{sc.classList.add('wait');$('#a-pre').hidden=false;$('#a-post').hidden=true;sfx.pick();$('#open').focus()}}
+function openChest(){if(busy||cur<0)return;busy=true;const c=S.chests[cur];$('#a-pre').hidden=true;sc.classList.remove('wait');void sc.offsetWidth;sc.classList.add('go');sfx.open();
+ c.o=Date.now();save();
+ setTimeout(()=>{const r=sc.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.45,c.p.trim()?150:20,'coins')},700);
+ setTimeout(()=>{stage.classList.add('done')},1050);
+ setTimeout(()=>{$('#a-post').hidden=false;$('#next-t').focus();busy=false;renderGrid()},1900)}
+function closeStage(){if(busy)return;stage.classList.remove('on','done');sc.className='sc';cur=-1}
+$('#open').onclick=openChest;$('#other').onclick=closeStage;$('#next-c').onclick=closeStage;
+$('#next-t').onclick=()=>{closeStage();go('tombola')};
+
+/* ---------- tómbola ---------- */
+const wheel=$('#wheel');let ang=0,spinning=false,lastIdx=-1;
+const SEG=['#b3261e','#f1c24b','#f8e6bb','#2f9c95','#d9742b','#f8e6bb'];
+const live=()=>S.wheel.remove?S.wheel.items.filter((_,i)=>!S.wheel.out.includes(i)):S.wheel.items;
+function renderWheel(){const it=live(),n=it.length,R=222;let seg='';
+ if(!n)seg=`<circle r="${R}" fill="#f8e6bb"/><text y="-60" text-anchor="middle" font-family="Rye" font-size="26" fill="#2b1408">Rueda vacía</text>`;
+ else if(n===1)seg=`<circle r="${R}" fill="${SEG[0]}"/><text x="${R-18}" class="seg-t" font-size="26" fill="#f8e6bb" transform="rotate(-90)">${esc(it[0]).slice(0,22)}</text>`;
+ else{const s=360/n,longest=Math.max(...it.map(t=>t.length)),fs=Math.max(Math.min(13,R*Math.PI*2/n*.42),Math.min(25,R*Math.PI*2/n*.42,(R-66)/(longest*.5))),mx=Math.floor((R-66)/(fs*.5));
+  it.forEach((t,i)=>{const a0=(i*s-90)*Math.PI/180,a1=((i+1)*s-90)*Math.PI/180;let ci=i%SEG.length;if(i===n-1&&SEG[ci]===SEG[0])ci=3;const col=SEG[ci],dark=col==='#b3261e'||col==='#2f9c95';
+   seg+=`<path d="M0 0L${R*Math.cos(a0)} ${R*Math.sin(a0)}A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)}Z" fill="${col}" stroke="#2b1408" stroke-width="2"/><text x="${R-16}" class="seg-t" font-size="${fs}" fill="${dark?'#f8e6bb':'#2b1408'}" transform="rotate(${(i+.5)*s-90})">${esc(t.length>mx?t.slice(0,mx-1)+'…':t)}</text>`})}
+ let bulbs='';for(let i=0;i<24;i++){const a=i*15*Math.PI/180;bulbs+=`<circle class="wb${i%2?' b':''}" cx="${240*Math.cos(a)}" cy="${240*Math.sin(a)}" r="6.5" fill="#fff4c9" stroke="#f4b63a" stroke-width="2.5"/>`}
+ wheel.innerHTML=`<defs><radialGradient id="wg"><stop offset=".8" stop-color="#8a4d24"/><stop offset="1" stop-color="#4a2610"/></radialGradient></defs>
+ <path d="M-50 270L-16 0h32L50 270z" fill="#5c2f14" stroke="#2b1408" stroke-width="3"/><rect x="-120" y="262" width="240" height="18" rx="5" fill="#7b4420" stroke="#2b1408" stroke-width="3"/>
+ <circle r="256" fill="url(#wg)" stroke="#2b1408" stroke-width="3"/><circle r="226" fill="#2b1408"/>
+ <g id="rot" style="transform:rotate(${ang}deg)">${seg}<circle r="222" fill="none" stroke="#e9b949" stroke-width="4"/></g>
+ <g style="filter:drop-shadow(0 0 6px #ffb53d)">${bulbs}</g>
+ <circle r="40" fill="url(#gBv)" stroke="#4a2d08" stroke-width="3"/><circle r="29" fill="#b3261e" stroke="#4a2d08" stroke-width="2"/>
+ <path d="M0-20l5.6 12.6 13.6 1.2-10.3 9 3.1 13.3L0 9l-12 7.1 3.1-13.3-10.3-9 13.6-1.2z" fill="#f6c744" stroke="#4a2d08" stroke-width="1.5"/>
+ <g id="pointer"><path d="M-20-276h40l-20 54z" fill="#b3261e" stroke="#2b1408" stroke-width="3" stroke-linejoin="round"/><circle cy="-262" r="6" fill="url(#gBv)" stroke="#4a2d08" stroke-width="2"/></g>`;
+ $('#rot').onclick=spin;
+ const out=S.wheel.out.map(i=>S.wheel.items[i]).filter(x=>x!=null);
+ $('#hist').innerHTML=out.length?out.map(t=>`<li>${esc(t)}</li>`).join(''):'<li class="none">Todavía nada.</li>';
+ $('#spin').disabled=!n}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function spin(){const it=live(),n=it.length;if(spinning||!n)return;spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
+ const s=360/n,k=rnd(n),target=-(k+.5)*s+(rnd(1000)/1000-.5)*s*.7,from=ang,base=Math.ceil(from/360)*360;let to=base+360*(6+rnd(3))+target;
+ const T=reduce?900:7200,t0=performance.now(),rot=$('#rot'),ptr=$('#pointer');
+ (function f(now){const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,4);ang=from+(to-from)*e;rot.style.transform=`rotate(${ang}deg)`;
+  const idx=Math.floor(((((-ang)%360)+360)%360)/s);if(idx!==lastIdx){lastIdx=idx;sfx.tick();ptr.classList.remove('kick');void ptr.getBBox();ptr.classList.add('kick')}
+  if(t<1)return requestAnimationFrame(f);
+  spinning=false;$('#wheelbox').classList.remove('spinning');const text=it[k],real=S.wheel.items.findIndex((x,i)=>x===text&&!(S.wheel.remove&&S.wheel.out.includes(i)));
+  S.wheel.out.push(real);save();
+  setTimeout(()=>{$('#w-text').textContent=text;$('#won').classList.add('on');fitPrize($('#w-text'),Math.min(110,innerHeight*.12));sfx.win();burst(innerWidth/2,innerHeight*.55,140,'confetti');$('#w-cofres').focus()},350)
+ })(t0)}
+$('#spin').onclick=spin;
+function closeWon(){$('#won').classList.remove('on');renderWheel()}
+$('#w-again').onclick=closeWon;$('#w-cofres').onclick=()=>{closeWon();go('cofres')};
+
+/* ---------- navegación ---------- */
+function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
+ if(location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}
+ if(v==='cofres')fit()}
+$$('.tab').forEach(t=>t.onclick=()=>go(t.dataset.v));
+addEventListener('hashchange',()=>go(location.hash==='#tombola'?'tombola':'cofres'));
+
+/* ---------- libreta ---------- */
+const setup=$('#setup');
+function renderBook(){$('#n-chests').value=S.chests.length;
+ $('#plist').innerHTML=S.chests.map((c,i)=>`<label class="${c.o?'was':''}"><span>${i+1}</span><input id="pz-${i}" data-i="${i}" value="${esc(c.p)}" autocomplete="off" ${S.masked?'tabindex="-1" aria-label="Premio oculto"':''}></label>`).join('');
+ $('#p-cofres').classList.toggle('masked',!!S.masked);$('#mask').textContent=S.masked?'Mostrar premios':'Ocultar premios';
+ $('#w-items').value=S.wheel.items.join('\n');$('#w-remove').checked=!!S.wheel.remove;
+ const e=S.chests.filter(c=>!c.p.trim()).length;$('#m-cofres').textContent=e?(e===1?'Hay 1 cofre sin premio.':'Hay '+e+' cofres sin premio.'):''}
+$('#plist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;S.chests[i].p=e.target.value;S.example=false;save()});
+$('#b-setup').onclick=()=>{renderBook();setup.classList.add('on');$('#bk-x').focus()};
+function closeBook(){setup.classList.remove('on');renderGrid();renderWheel()}
+$('#bk-x').onclick=closeBook;setup.addEventListener('click',e=>{if(e.target===setup)closeBook()});
+$$('.btabs button').forEach(b=>b.onclick=()=>{$$('.btabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+$('#n-apply').onclick=()=>{const n=Math.max(1,Math.min(80,parseInt($('#n-chests').value)||27));while(S.chests.length<n)S.chests.push({p:'',o:0});S.chests.length=n;save();renderBook();$('#m-cofres').textContent='Tablero de '+n+' cofres.'};
+$('#shuffle').onclick=()=>{const p=S.chests.map(c=>c.p);for(let i=p.length-1;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}S.chests.forEach((c,i)=>{c.p=p[i];c.o=0});S.masked=true;save();renderBook();$('#m-cofres').textContent='Barajados y ocultos. Todos los cofres quedaron cerrados.'};
+$('#mask').onclick=()=>{S.masked=!S.masked;save();renderBook()};
+$('#closeall').onclick=()=>{S.chests.forEach(c=>c.o=0);save();renderBook();$('#m-cofres').textContent='Todos los cofres están cerrados otra vez.'};
+$('#bulk-go').onclick=()=>{const L=$('#bulk').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length){$('#m-cofres').textContent='Pega primero la lista, un premio por renglón.';return}
+ S.chests.forEach((c,i)=>{c.p=L[i]||'';c.o=0});S.example=false;S.masked=false;save();renderBook();$('#bulk').value='';
+ $('#m-cofres').textContent=L.length>S.chests.length?'Sobraron '+(L.length-S.chests.length)+' premios: hay más premios que cofres.':L.length<S.chests.length?'Repartidos. Quedaron '+(S.chests.length-L.length)+' cofres sin premio.':'Repartidos: un premio por cofre.'};
+$('#w-save').onclick=()=>{S.wheel.items=$('#w-items').value.split('\n').map(x=>x.trim()).filter(Boolean);S.wheel.out=[];S.wheel.remove=$('#w-remove').checked;save();$('#m-tombola').textContent='Tómbola guardada con '+S.wheel.items.length+' casillas.'};
+$('#w-remove').onchange=e=>{S.wheel.remove=e.target.checked;save()};
+$('#w-reset').onclick=()=>{S.wheel.out=[];save();$('#m-tombola').textContent='Todas las casillas están de vuelta en la rueda.'};
+
+/* ---------- utilerías ---------- */
+const sb=$('#b-sound');const sl=()=>sb.textContent='Sonido: '+(S.sound?'sí':'no');sl();
+sb.onclick=()=>{S.sound=!S.sound;save();sl();if(S.sound)sfx.tick()};
+$('#b-full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(setup.classList.contains('on'))closeBook();else if($('#won').classList.contains('on'))closeWon();else if(stage.classList.contains('on'))closeStage()});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{lights();fit()},80)});
+lights();renderGrid();renderWheel();go(location.hash==='#tombola'?'tombola':'cofres');
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit()});
+})();
+</script>
+</body>
+</html>
