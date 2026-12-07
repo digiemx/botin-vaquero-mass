@@ -300,7 +300,7 @@ summary{font-weight:700;cursor:pointer;font-size:17px;margin-bottom:8px}
     <svg viewBox="0 0 200 170"><use href="#c-body"/><g class="g-lid"><use href="#c-lid"/><text class="num" id="s-num" x="100" y="64">1</text></g><g class="g-lock"><use href="#c-lock"/></g></svg>
   </div>
   <div class="acts" id="a-pre"><button class="btn" id="open">Abrir el cofre</button><button class="link" id="other">Elegir otro</button></div>
-  <div class="acts" id="a-post" hidden><button class="btn alt" id="next-t">Girar la tómbola</button><button class="link" id="next-c">Seguir en los cofres</button></div>
+  <div class="acts" id="a-post" hidden><button class="btn alt" id="next-c">Siguiente ronda</button></div>
 </div>
 
 <!-- resultado de tómbola -->
@@ -409,10 +409,10 @@ function openChest(){if(busy||cur<0)return;busy=true;const c=S.chests[cur];$('#a
  c.o=Date.now();save();
  setTimeout(()=>{const r=sc.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.45,c.p.trim()?150:20,'coins')},700);
  setTimeout(()=>{stage.classList.add('done')},1050);
- setTimeout(()=>{$('#a-post').hidden=false;$('#next-t').focus();busy=false;renderGrid()},1900)}
+ setTimeout(()=>{$('#a-post').hidden=false;$('#next-c').focus();busy=false;renderGrid()},1900)}
 function closeStage(){if(busy)return;stage.classList.remove('on','done');sc.className='sc';cur=-1}
 $('#open').onclick=openChest;$('#other').onclick=closeStage;$('#next-c').onclick=closeStage;
-$('#next-t').onclick=()=>{closeStage();go('tombola')};
+
 
 /* ---------- tómbola ---------- */
 const wheel=$('#wheel');let ang=0,spinning=false,lastIdx=-1;
