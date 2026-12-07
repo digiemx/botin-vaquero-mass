@@ -218,7 +218,7 @@ footer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transpare
 .wheelbox>#w-back{filter:drop-shadow(0 18px 22px rgba(0,0,0,.65))}
 #disc{transform-origin:50% 50%;will-change:transform;cursor:pointer;clip-path:circle(46%)}
 .fair{overflow:hidden}
-#view-tombola{scrollbar-gutter:stable}
+#view-tombola{scrollbar-gutter:auto}
 #w-front{pointer-events:none}
 .wheelbox>svg.barrel{inset:auto;left:-13%;bottom:-1%;width:27%;height:auto;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6))}
 .side{position:relative}
@@ -279,6 +279,33 @@ footer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transpare
 .chest:not(.open):hover svg,.chest:not(.open):focus-visible svg{filter:drop-shadow(0 0 14px rgba(255,190,70,.8)) drop-shadow(0 8px 6px rgba(0,0,0,.45))}
 .chest.open svg{filter:saturate(.45) brightness(.55)}
 @media (prefers-reduced-motion:reduce){.wall::after{animation:none}}
+
+/* === cartel de la ruleta: papel viejo clavado === */
+.side{background:none;box-shadow:none;isolation:isolate;text-align:center;padding:40px 40px 30px;transform:rotate(1.2deg);filter:drop-shadow(0 4px 3px rgba(0,0,0,.45)) drop-shadow(0 18px 20px rgba(0,0,0,.55))}
+.side::before{inset:0;width:auto;height:auto;border-radius:0;box-shadow:none;z-index:-2;clip-path:var(--deckle);
+  background:linear-gradient(90deg,transparent calc(50% - 2px),rgba(90,50,15,.2) calc(50% - 1px),rgba(255,248,225,.5) calc(50% + 1px),transparent calc(50% + 4px)),linear-gradient(0deg,transparent calc(42% - 2px),rgba(90,50,15,.16) calc(42% - 1px),rgba(255,248,225,.42) calc(42% + 1px),transparent calc(42% + 4px)),linear-gradient(105deg,rgba(255,250,230,.28),transparent 30%,transparent 70%,rgba(90,50,15,.2)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .05  0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),radial-gradient(40% 34% at 10% 16%,rgba(140,80,20,.3),transparent),radial-gradient(32% 42% at 92% 86%,rgba(120,60,10,.34),transparent),radial-gradient(26% 22% at 80% 10%,rgba(150,90,30,.22),transparent),radial-gradient(20% 26% at 22% 92%,rgba(120,70,20,.22),transparent),radial-gradient(120% 130% at 42% 30%,#f6e4b6,#dbba7c 80%,#b88e4c)}
+.side::after{inset:13px;width:auto;height:auto;border-radius:0;box-shadow:none;z-index:-1;pointer-events:none;border:2px solid rgba(60,30,10,.55);outline:1px solid rgba(60,30,10,.4);outline-offset:4px;
+  background:radial-gradient(circle at 12px 12px,#f2f2f2 0 2px,#4a4a4a 3px 6px,rgba(0,0,0,.35) 7px,transparent 9px),radial-gradient(circle at calc(100% - 12px) 12px,#f2f2f2 0 2px,#4a4a4a 3px 6px,rgba(0,0,0,.35) 7px,transparent 9px),radial-gradient(circle at 12px calc(100% - 12px),#f2f2f2 0 2px,#4a4a4a 3px 6px,rgba(0,0,0,.35) 7px,transparent 9px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#f2f2f2 0 2px,#4a4a4a 3px 6px,rgba(0,0,0,.35) 7px,transparent 9px)}
+.side .eb{display:block;font:400 clamp(15px,2.2vh,20px)/1 var(--deco);letter-spacing:.22em;text-transform:uppercase;color:var(--rojo);margin-bottom:.5em}
+.side h2{font-size:clamp(38px,6.4vh,60px);text-shadow:0 2px 0 rgba(255,240,200,.65)}
+.side h2::after{content:"";display:block;height:18px;margin:10px auto 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%239c2a1d' d='M12 1l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 17.9 5.2 22l1.8-7.8-6-5.2 7.9-.7z'/%3E%3C/svg%3E") 50% 50%/18px no-repeat,linear-gradient(#2b1408,#2b1408) 0 calc(50% - 2px)/calc(50% - 22px) 2px no-repeat,linear-gradient(#2b1408,#2b1408) 0 calc(50% + 3px)/calc(50% - 22px) 1px no-repeat,linear-gradient(#2b1408,#2b1408) 100% calc(50% - 2px)/calc(50% - 22px) 2px no-repeat,linear-gradient(#2b1408,#2b1408) 100% calc(50% + 3px)/calc(50% - 22px) 1px no-repeat}
+.side p{margin:.6em 0 1em;font-size:18px;font-style:italic;text-wrap:balance}
+.side .btn.spin{display:block;margin:0 auto}
+.side h3{margin:1.3em 0 .5em;padding-top:.8em;border-top:4px double rgba(43,20,8,.6);font-size:18px;letter-spacing:.16em}
+#hist{text-align:left;padding:0 4px}
+#hist li.none{text-align:center}
+/* cartelito de los cofres: mismo papel viejo */
+.poster{background:none;box-shadow:none;isolation:isolate;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4)) drop-shadow(0 10px 10px rgba(0,0,0,.5))}
+.poster::before{inset:0;width:auto;height:auto;border-radius:0;z-index:-2;clip-path:var(--deckle);
+  background:linear-gradient(90deg,transparent calc(50% - 2px),rgba(90,50,15,.2) calc(50% - 1px),rgba(255,248,225,.5) calc(50% + 1px),transparent calc(50% + 3px)),linear-gradient(105deg,rgba(255,250,230,.28),transparent 30%,transparent 70%,rgba(90,50,15,.2)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .05  0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),radial-gradient(40% 34% at 10% 16%,rgba(140,80,20,.3),transparent),radial-gradient(32% 42% at 92% 86%,rgba(120,60,10,.34),transparent),radial-gradient(26% 22% at 80% 10%,rgba(150,90,30,.22),transparent),radial-gradient(20% 26% at 22% 92%,rgba(120,70,20,.22),transparent),radial-gradient(120% 130% at 42% 30%,#f6e4b6,#dbba7c 80%,#b88e4c)}
+.poster::after{inset:6px;width:auto;height:auto;border-radius:0;z-index:-1;pointer-events:none;border:1.5px solid rgba(60,30,10,.5);outline:1px solid rgba(60,30,10,.35);outline-offset:2.5px;
+  background:radial-gradient(circle at 8px 8px,#f2f2f2 0 1.5px,#4a4a4a 2.5px 4.5px,rgba(0,0,0,.35) 5.5px,transparent 7px),radial-gradient(circle at calc(100% - 8px) 8px,#f2f2f2 0 1.5px,#4a4a4a 2.5px 4.5px,rgba(0,0,0,.35) 5.5px,transparent 7px)}
+.poster b{text-shadow:0 1px 0 rgba(255,240,200,.65)}
+.poster i::before{content:"★ ";color:#6b3a1b;font-size:.8em;vertical-align:.08em}
+.poster i::after{content:" ★";color:#6b3a1b;font-size:.8em;vertical-align:.08em}
+.poster span{border-top:3px double rgba(43,20,8,.55);margin-left:6%;margin-right:6%}
+@media (min-width:901px) and (max-width:1100px){.side{padding:34px 30px 26px}}
 @media (max-width:700px){.hat{display:none}.tabs{width:100%;justify-content:center}.top{flex-wrap:wrap}footer .tag{display:none}}
 @media (prefers-reduced-motion:reduce){.bulb,.sign::before,.sign::after,.wb,.sc.wait{animation:none}}
 
@@ -322,8 +349,9 @@ body.zoom #zb::before,body.zoom #zb::after{transform:none}
 .wheelbox{transition:transform 1.05s cubic-bezier(.65,0,.25,1)}
 .wheelbox.zoom{z-index:25}
 body.zoom .fair,body.zoom main,body.zoom .view{overflow:visible!important}
-.wheelbox>svg.barrel{transition:opacity .5s}
-.wheelbox.zoom>svg.barrel{opacity:0}
+/* el barril no se va con el acercamiento: barrelAnim() lo mantiene en su lugar y se atenúa como el resto del fondo */
+.wheelbox>svg.barrel{transition:opacity .8s ease}
+body.zoom .wheelbox>svg.barrel{opacity:.1}
 
 /* ---------- cortinilla entre secciones ---------- */
 #wipe{position:fixed;inset:0;z-index:45;pointer-events:none;visibility:hidden}
@@ -466,6 +494,7 @@ body.zoom .fair,body.zoom main,body.zoom .view{overflow:visible!important}
 <ellipse cx="60" cy="82" rx="44" ry="7.4" fill="#8a4d24" stroke="#221005" stroke-width="2.5"/><ellipse cx="60" cy="82.6" rx="37" ry="5.2" fill="#4a2610"/><path d="M38 79.4v6.4M52 78v9.4M68 78v9.4M82 79.4v6.4" stroke="#221005" stroke-width="1" opacity=".6"/><ellipse cx="60" cy="84" rx="24" ry="3" fill="#000" opacity=".4"/>
 <use href="#cactus" x="16" y="-61.5" width="88" height="146.7"/></svg></div>
         <div class="side">
+          <small class="eb">Se busca ganador</small>
           <h2>La Ruleta</h2>
           <p>Que gire la suerte. Lo que marque la flecha es lo que toca.</p>
           <button class="btn spin" id="spin"><i>★</i> ¡Girar! <i>★</i></button>
@@ -662,14 +691,22 @@ function renderWheel(){const it=live(),n=it.length,R=222;let seg='',pegs='';
  $('#hist-h').textContent='YA SALIERON'+(out.length?' · '+out.length+' DE '+S.wheel.items.length:'');
  $('#spin').disabled=!n}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* mientras la ruleta se acerca, el barril lleva la transformación inversa, cuadro por cuadro y con la misma curva,
+   para quedarse quieto en pantalla (las dos animaciones corren juntas, sin desfase) */
+let zS={s:1,tx:0,ty:0};
+function zEase(t){const x1=.65,x2=.25,y1=0,y2=1;let lo=0,hi=1,u=t;for(let i=0;i<22;i++){u=(lo+hi)/2;const x=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u;if(x<t)lo=u;else hi=u}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u}
+function barrelAnim(A,B){const w=$('#wheelbox'),b=w.querySelector('.barrel');if(!b||!b.animate)return;const cs=getComputedStyle(b),l=parseFloat(cs.left),t=parseFloat(cs.top);if(isNaN(l)||isNaN(t))return;
+ b.style.transformOrigin=(w.offsetWidth/2-l)+'px '+(w.offsetHeight/2-t)+'px';b.getAnimations().forEach(x=>{if(x.id==='inv')x.cancel()});
+ const N=48,fr=[];for(let k=0;k<=N;k++){const e=zEase(k/N),s=A.s+(B.s-A.s)*e,tx=A.tx+(B.tx-A.tx)*e,ty=A.ty+(B.ty-A.ty)*e;fr.push({transform:'scale('+1/s+') translate('+(-tx)+'px,'+(-ty)+'px)'})}
+ const an=b.animate(fr,{duration:reduce?10:1050,easing:'linear',fill:'forwards'});an.id='inv';if(B.s===1&&!B.tx&&!B.ty)an.onfinish=()=>an.cancel()}
 let zoomed=false;
 function zoomIn(){const w=$('#wheelbox');if(zoomed)return 0;zoomed=true;w.style.transform='';const vw=innerWidth,vh=innerHeight;let L=1e9,T=1e9,R=-1e9,B=-1e9;
  $$('#w-back>*,#disc>*,#w-front>*').forEach(e=>{const b=e.getBoundingClientRect();if(!b.width&&!b.height)return;L=Math.min(L,b.left);T=Math.min(T,b.top);R=Math.max(R,b.right);B=Math.max(B,b.bottom)});
  const r=w.getBoundingClientRect();if(L>R){L=r.left;T=r.top;R=r.right;B=r.bottom}
  const s=Math.min(vw*.92/(R-L),vh*.78/(B-T)),cx=r.left+r.width/2,cy=r.top+r.height/2;
  const tx=vw/2-(cx+((L+R)/2-cx)*s),ty=vh/2-(cy+((T+B)/2-cy)*s);
- w.classList.add('zoom');document.body.classList.add('zoom');requestAnimationFrame(()=>{w.style.transform=`translate(${tx}px,${ty}px) scale(${s})`});return reduce?50:1100}
-function zoomOut(){const w=$('#wheelbox');if(!zoomed)return;zoomed=false;w.style.transform='';document.body.classList.remove('zoom');
+ w.classList.add('zoom');document.body.classList.add('zoom');requestAnimationFrame(()=>{w.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;barrelAnim({s:1,tx:0,ty:0},zS={s,tx,ty})});return reduce?50:1100}
+function zoomOut(){const w=$('#wheelbox');if(!zoomed)return;zoomed=false;w.style.transform='';document.body.classList.remove('zoom');barrelAnim(zS,{s:1,tx:0,ty:0});
  setTimeout(()=>{if(!zoomed)w.classList.remove('zoom')},1100)}
 addEventListener('resize',()=>{if(zoomed&&!spinning){zoomed=false;zoomIn()}});
 function spin(){const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
@@ -741,7 +778,7 @@ $('#b-full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscree
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(setup.classList.contains('on'))closeBook();else if($('#won').classList.contains('on'))closeWon();else if(stage.classList.contains('on'))closeStage()});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{lights();fit()},80)});
 function deckle(){const p=[],j=k=>(Math.random()*k).toFixed(2);for(let x=0;x<=100;x+=2)p.push(x+'% '+j(1.4)+'%');for(let y=5;y<=95;y+=5)p.push((100-j(.5))+'% '+y+'%');for(let x=100;x>=0;x-=2)p.push(x+'% '+(100-j(1.4))+'%');for(let y=95;y>=5;y-=5)p.push(j(.5)+'% '+y+'%');return 'polygon('+p.join(',')+')'}
-$$('.card').forEach(e=>e.style.setProperty('--deckle',deckle()));
+$$('.card,.side,#grid').forEach(e=>e.style.setProperty('--deckle',deckle()));
 lights();renderGrid();renderWheel();go(location.hash==='#tombola'?'tombola':'cofres');
 (function(){const i=$('#intro');let done=false;
  const end=()=>{if(done)return;done=true;i.classList.add('out');setTimeout(()=>i.classList.add('gone'),1200)};
