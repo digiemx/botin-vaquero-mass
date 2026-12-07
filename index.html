@@ -281,6 +281,67 @@ footer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transpare
 @media (prefers-reduced-motion:reduce){.wall::after{animation:none}}
 @media (max-width:700px){.hat{display:none}.tabs{width:100%;justify-content:center}.top{flex-wrap:wrap}footer .tag{display:none}}
 @media (prefers-reduced-motion:reduce){.bulb,.sign::before,.sign::after,.wb,.sc.wait{animation:none}}
+
+/* ---------- presentación ---------- */
+#intro{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;overflow:hidden;
+  background:radial-gradient(60% 55% at 50% 45%,rgba(255,176,70,.30),transparent 70%),radial-gradient(120% 120% at 50% 50%,#2a1408 30%,#090301 100%);
+  transition:transform 1.1s cubic-bezier(.7,0,.2,1),opacity .5s 0s}
+#intro.out{transform:translateY(-104%)}
+#intro.gone{display:none}
+#intro::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(#a9682f,#3a1b0a);box-shadow:0 -3px 0 #e9b949}
+#intro .rays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,200,110,.07) 0 6deg,transparent 6deg 15deg);animation:rays 60s linear infinite,fadein 2s .9s forwards;
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 55%);mask:radial-gradient(circle,#000 10%,transparent 55%)}
+@keyframes rays{to{rotate:360deg}}
+@keyframes fadein{to{opacity:1}}
+#intro .ihat{width:clamp(110px,19vh,220px);margin-bottom:-2vh;opacity:0;transform:translateY(-60vh) rotate(-30deg);animation:hatdrop 1s .25s cubic-bezier(.3,1.35,.5,1) forwards;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6))}
+@keyframes hatdrop{to{opacity:1;transform:translateY(0) rotate(-8deg)}}
+#intro .hat{position:static;width:100%;transform:none;filter:none}
+#intro .mass{font:400 clamp(90px,26vh,300px)/.9 "Rye",var(--display);letter-spacing:.04em;color:#f6d478;opacity:0;transform:scale(2.4);filter:blur(10px);
+  text-shadow:0 -1px 0 #fff3c4,0 3px 0 #c98a22,0 6px 0 #8a5a12,0 10px 0 #3a1b0a,0 14px 0 #1a0a03,0 26px 40px rgba(0,0,0,.85),0 0 60px rgba(255,180,60,.35);
+  animation:slam .7s .75s cubic-bezier(.2,1.1,.3,1) forwards}
+@keyframes slam{to{opacity:1;transform:none;filter:none}}
+#intro .wn{display:flex;align-items:center;gap:.5em;margin-top:.3em;font:400 clamp(30px,7.4vh,86px)/1 "Sancreek",var(--deco);letter-spacing:.06em;color:var(--cream);text-shadow:0 3px 0 #7a1f17,0 6px 0 #3a0c08,0 12px 20px rgba(0,0,0,.7);
+  opacity:0;clip-path:inset(0 50% 0 50%);animation:open 1s 1.35s cubic-bezier(.6,0,.2,1) forwards}
+#intro .wn i{font-style:normal;color:var(--brass);font-size:.5em}
+@keyframes open{to{opacity:1;clip-path:inset(0 -10% 0 -10%)}}
+#intro .rule{width:min(560px,70vw);height:10px;margin:2.6vh 0 1.6vh;opacity:0;transform:scaleX(0);animation:rule .8s 2s ease-out forwards;
+  background:linear-gradient(90deg,transparent,#e9b949 18%,#e9b949 82%,transparent) center/100% 2px no-repeat,radial-gradient(circle,#e9b949 0 4px,transparent 5px) center/10px 10px no-repeat}
+@keyframes rule{to{opacity:1;transform:none}}
+#intro .pres{font:400 clamp(15px,2.6vh,28px)/1.2 var(--deco);letter-spacing:.32em;color:#d9b98a;opacity:0;animation:fadein .9s 2.3s forwards;text-align:center}
+#intro .pres b{display:block;font:400 clamp(26px,5vh,56px)/1.1 var(--display);letter-spacing:.02em;color:var(--cream);margin-top:.25em}
+#intro .skip{position:absolute;bottom:4.5vh;font:400 14px var(--deco);letter-spacing:.24em;color:rgba(217,185,138,.55);opacity:0;animation:fadein 1s 3.2s forwards}
+
+/* ---------- toma de cerca de la ruleta ---------- */
+#zb{position:fixed;inset:0;z-index:24;pointer-events:none;opacity:0;transition:opacity .8s ease;
+  background:radial-gradient(closest-side at 50% 50%,rgba(255,190,90,.22),rgba(0,0,0,0) 70%),radial-gradient(120% 120% at 50% 50%,rgba(20,8,2,.9),rgba(5,2,0,.98))}
+#zb::before,#zb::after{content:"";position:absolute;left:0;right:0;height:7vh;background:#000;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#zb::before{top:0;transform:translateY(-100%)}#zb::after{bottom:0;transform:translateY(100%)}
+body.zoom #zb{opacity:1;pointer-events:auto}
+body.zoom #zb::before,body.zoom #zb::after{transform:none}
+.wheelbox{transition:transform 1.05s cubic-bezier(.65,0,.25,1)}
+.wheelbox.zoom{z-index:25}
+body.zoom .fair,body.zoom main,body.zoom .view{overflow:visible!important}
+.wheelbox>svg.barrel{transition:opacity .5s}
+.wheelbox.zoom>svg.barrel{opacity:0}
+
+/* ---------- cortinilla entre secciones ---------- */
+#wipe{position:fixed;inset:0;z-index:45;pointer-events:none;visibility:hidden}
+#wipe.on{visibility:visible;pointer-events:auto}
+#wipe .pn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateX(105%);
+  background:radial-gradient(55% 60% at 50% 50%,rgba(255,176,70,.26),transparent 70%),repeating-linear-gradient(90deg,#0d0603 0 3px,#3b1f10 3px 6px,#46260f 46px,#3a1e0e 118px,#4a2912 150px,#33190b 177px);
+  box-shadow:-30px 0 60px rgba(0,0,0,.8),inset 14px 0 0 #a9682f,inset 18px 0 0 #3a1b0a,inset 22px 0 0 #e9b949}
+#wipe.in .pn{transition:transform .62s cubic-bezier(.75,0,.25,1);transform:none}
+#wipe.out .pn{transition:transform .62s cubic-bezier(.75,0,.25,1);transform:translateX(-105%)}
+#wipe .k{font:400 clamp(16px,3vh,32px)/1 var(--deco);letter-spacing:.3em;color:var(--brass);text-shadow:0 2px 0 #2a1206}
+#wipe .k i{font-style:normal;font-size:.6em;vertical-align:.25em;margin:0 .7em}
+#wipe .t{font:400 clamp(70px,17vh,200px)/1 var(--display);color:var(--cream);margin:.12em 0 .06em;letter-spacing:.02em;white-space:nowrap;
+  text-shadow:0 4px 0 #7a1f17,0 8px 0 #3a0c08,0 18px 30px rgba(0,0,0,.75)}
+#wipe .r{width:min(520px,60vw);height:2px;background:linear-gradient(90deg,transparent,#e9b949,transparent)}
+#wipe.in .t,#wipe.in .k{animation:wtx .7s .3s cubic-bezier(.2,1.2,.4,1) both}
+#wipe.in .k{animation-delay:.2s}
+@keyframes wtx{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){#intro,#intro *,#wipe .pn,.wheelbox{transition-duration:.01s!important;animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 </head>
 <body>
@@ -424,6 +485,7 @@ footer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transpare
       <button class="tool" id="b-setup">Poner premios</button>
     </div>
   </footer>
+  <div id="zb" aria-hidden="true"></div>
 </div>
 
 <!-- apertura de cofre -->
@@ -447,6 +509,19 @@ footer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transpare
 
 <canvas id="fx"></canvas>
 
+<!-- presentación -->
+<div id="intro" role="dialog" aria-label="MASS Western Night">
+  <div class="rays"></div>
+  <div class="mass" data-t="MASS">MASS</div>
+  <div class="wn"><i>★</i>WESTERN NIGHT<i>★</i></div>
+  <div class="rule"></div>
+  <div class="pres">PRESENTA<b>El Botín del Vaquero</b></div>
+  <div class="skip">TOCA PARA ENTRAR</div>
+</div>
+
+<!-- cortinilla entre secciones -->
+<div id="wipe" aria-hidden="true"><div class="pn"><div class="k"><i>★</i>MASS WESTERN NIGHT<i>★</i></div><div class="t" id="wipe-t"></div><div class="r"></div></div></div>
+
 <!-- libreta de premios -->
 <div id="setup" role="dialog" aria-modal="true" aria-labelledby="bk-h">
   <div class="book">
@@ -466,7 +541,7 @@ footer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transpare
     <div class="pane" id="p-tombola">
       <p>Una casilla por renglón: nombres de personas, mesas o premios. Lo que escribas aparece en la rueda.</p>
       <textarea id="w-items" style="min-height:300px"></textarea>
-      <div class="row" style="margin-top:10px"><input type="checkbox" id="w-remove"><label for="w-remove">Quitar de la rueda lo que ya salió</label></div>
+      <input type="checkbox" id="w-remove" checked hidden>
       <div class="row"><button class="sb go" id="w-save">Guardar ruleta</button><button class="sb" id="w-reset">Regresar las que ya salieron</button></div>
       <div class="msg" id="m-tombola"></div>
     </div>
@@ -555,7 +630,7 @@ $('#open').onclick=openChest;$('#other').onclick=closeStage;$('#next-c').onclick
 /* ---------- tómbola ---------- */
 let ang=0,spinning=false,lastIdx=-1;
 const SEG=['#9c2a1d','#e0a93a','#f1dfb2','#2c7f78','#c9692a','#f1dfb2','#6b3a1b'],DARK=['#9c2a1d','#2c7f78','#6b3a1b'];
-const live=()=>S.wheel.remove?S.wheel.items.filter((_,i)=>!S.wheel.out.includes(i)):S.wheel.items;
+const live=()=>S.wheel.items.filter((_,i)=>!S.wheel.out.includes(i));
 function star6(R,r){let p='',tips='';for(let i=0;i<12;i++){const a=(i*30-90)*Math.PI/180,q=i%2?r:R,x=(q*Math.cos(a)).toFixed(1),y=(q*Math.sin(a)).toFixed(1);p+=(i?'L':'M')+x+' '+y;if(!(i%2))tips+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="url(#gBv)" stroke="#4a2d08" stroke-width="1.5"/>'}return '<path d="'+p+'Z" fill="url(#gBv)" stroke="#4a2d08" stroke-width="2.5" stroke-linejoin="round"/>'+tips}
 function renderWheel(){const it=live(),n=it.length,R=222;let seg='',pegs='';
  if(!n)seg='<circle r="'+R+'" fill="#f1dfb2"/><text y="-100" text-anchor="middle" font-family="Rye" font-size="26" fill="#2b1408">Rueda vacía</text>';
@@ -587,15 +662,25 @@ function renderWheel(){const it=live(),n=it.length,R=222;let seg='',pegs='';
  $('#hist-h').textContent='YA SALIERON'+(out.length?' · '+out.length+' DE '+S.wheel.items.length:'');
  $('#spin').disabled=!n}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function spin(){const it=live(),n=it.length;if(spinning||!n)return;spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
+let zoomed=false;
+function zoomIn(){const w=$('#wheelbox');if(zoomed)return 0;zoomed=true;w.style.transform='';const vw=innerWidth,vh=innerHeight;let L=1e9,T=1e9,R=-1e9,B=-1e9;
+ $$('#w-back>*,#disc>*,#w-front>*').forEach(e=>{const b=e.getBoundingClientRect();if(!b.width&&!b.height)return;L=Math.min(L,b.left);T=Math.min(T,b.top);R=Math.max(R,b.right);B=Math.max(B,b.bottom)});
+ const r=w.getBoundingClientRect();if(L>R){L=r.left;T=r.top;R=r.right;B=r.bottom}
+ const s=Math.min(vw*.92/(R-L),vh*.78/(B-T)),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const tx=vw/2-(cx+((L+R)/2-cx)*s),ty=vh/2-(cy+((T+B)/2-cy)*s);
+ w.classList.add('zoom');document.body.classList.add('zoom');requestAnimationFrame(()=>{w.style.transform=`translate(${tx}px,${ty}px) scale(${s})`});return reduce?50:1100}
+function zoomOut(){const w=$('#wheelbox');if(!zoomed)return;zoomed=false;w.style.transform='';document.body.classList.remove('zoom');
+ setTimeout(()=>{if(!zoomed)w.classList.remove('zoom')},1100)}
+addEventListener('resize',()=>{if(zoomed&&!spinning){zoomed=false;zoomIn()}});
+function spin(){const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
  const s=360/n,k=rnd(n),target=-(k+.5)*s+(rnd(1000)/1000-.5)*s*.24,from=ang,base=Math.ceil(from/360)*360;let to=base+360*(6+rnd(3))+target;
  const T=reduce?900:7200,t0=performance.now(),rot=$('#disc');pS=s;if(!pOn&&!reduce){pOn=true;pT=t0;requestAnimationFrame(ptrLoop)}
  (function f(now){const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,4);ang=from+(to-from)*e;rot.style.transform=`rotate(${ang}deg)`;
   const idx=Math.floor(((((-ang)%360)+360)%360)/s);if(idx!==lastIdx){lastIdx=idx;sfx.tick();}
   if(t<1)return requestAnimationFrame(f);
-  spinning=false;$('#wheelbox').classList.remove('spinning');const text=it[k],real=S.wheel.items.findIndex((x,i)=>x===text&&!(S.wheel.remove&&S.wheel.out.includes(i)));
+  spinning=false;$('#wheelbox').classList.remove('spinning');const text=it[k],real=S.wheel.items.findIndex((x,i)=>x===text&&!(S.wheel.out.includes(i)));
   S.wheel.out.push(real);save();
-  setTimeout(()=>{$('#w-text').textContent=text;$('#won').classList.add('on');fitPrize($('#w-text'),Math.min(110,innerHeight*.12));sfx.win();burst(innerWidth/2,innerHeight*.55,140,'confetti');$('#w-again').focus()},350)
+  setTimeout(()=>{$('#w-text').textContent=text;$('#won').classList.add('on');fitPrize($('#w-text'),Math.min(110,innerHeight*.12));sfx.win();burst(innerWidth/2,innerHeight*.55,140,'confetti');$('#w-again').focus()},reduce?350:1300)
  })(t0)}
 /* la flecha es una lengüeta con resorte: cada clavo la empuja y regresa oscilando */
 let pTh=0,pV=0,pOn=false,pS=360,pT=0;
@@ -610,14 +695,20 @@ function ptrLoop(now){const p=$('#pointer');if(!p){pOn=false;return}
 $('#spin').onclick=spin;
 /* motas de polvo en la luz */
 (function(){if(reduce)return;const m=document.createElement('div');m.className='motes';let s='';for(let i=0;i<16;i++)s+='<i style="left:'+(4+rnd(92))+'%;top:'+(18+rnd(70))+'%;--d:'+(9+rnd(10))+'s;--w:'+(2+rnd(3))+'px;animation-delay:-'+rnd(18)+'s"></i>';m.innerHTML=s;$('#app').appendChild(m)})();
-function closeWon(){$('#won').classList.remove('on');renderWheel()}
+function closeWon(){$('#won').classList.remove('on');renderWheel();zoomOut()}
 $('#w-again').onclick=closeWon;
 
 /* ---------- navegación ---------- */
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
  if(location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}
  if(v==='cofres')fit()}
-$$('.tab').forEach(t=>t.onclick=()=>go(t.dataset.v));
+let wiping=false;
+function goWipe(v){const cur=$('.view.on');if(wiping||(cur&&cur.id==='view-'+v))return;if(reduce)return go(v);wiping=true;
+ const w=$('#wipe');$('#wipe-t').textContent=v==='tombola'?'La Ruleta':'Los Cofres';w.className='on';void w.offsetWidth;w.classList.add('in');try{sfx.tick()}catch(e){}
+ setTimeout(()=>{go(v)},700);
+ setTimeout(()=>{w.className='on out'},1650);
+ setTimeout(()=>{w.className='';wiping=false},2300)}
+$$('.tab').forEach(t=>t.onclick=()=>goWipe(t.dataset.v));
 addEventListener('hashchange',()=>go(location.hash==='#tombola'?'tombola':'cofres'));
 
 /* ---------- libreta ---------- */
@@ -639,7 +730,7 @@ $('#closeall').onclick=()=>{S.chests.forEach(c=>c.o=0);save();renderBook();$('#m
 $('#bulk-go').onclick=()=>{const L=$('#bulk').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length){$('#m-cofres').textContent='Pega primero la lista, un premio por renglón.';return}
  S.chests.forEach((c,i)=>{c.p=L[i]||'';c.o=0});S.example=false;S.masked=false;save();renderBook();$('#bulk').value='';
  $('#m-cofres').textContent=L.length>S.chests.length?'Sobraron '+(L.length-S.chests.length)+' premios: hay más premios que cofres.':L.length<S.chests.length?'Repartidos. Quedaron '+(S.chests.length-L.length)+' cofres sin premio.':'Repartidos: un premio por cofre.'};
-$('#w-save').onclick=()=>{S.wheel.items=$('#w-items').value.split('\n').map(x=>x.trim()).filter(Boolean);S.wheel.out=[];S.wheel.remove=$('#w-remove').checked;save();$('#m-tombola').textContent='Ruleta guardada con '+S.wheel.items.length+' casillas.'};
+$('#w-save').onclick=()=>{S.wheel.items=$('#w-items').value.split('\n').map(x=>x.trim()).filter(Boolean);S.wheel.out=[];S.wheel.remove=true;save();$('#m-tombola').textContent='Ruleta guardada con '+S.wheel.items.length+' casillas.'};
 $('#w-remove').onchange=e=>{S.wheel.remove=e.target.checked;save()};
 $('#w-reset').onclick=()=>{S.wheel.out=[];save();$('#m-tombola').textContent='Todas las casillas están de vuelta en la rueda.'};
 
@@ -652,6 +743,10 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{lights
 function deckle(){const p=[],j=k=>(Math.random()*k).toFixed(2);for(let x=0;x<=100;x+=2)p.push(x+'% '+j(1.4)+'%');for(let y=5;y<=95;y+=5)p.push((100-j(.5))+'% '+y+'%');for(let x=100;x>=0;x-=2)p.push(x+'% '+(100-j(1.4))+'%');for(let y=95;y>=5;y-=5)p.push(j(.5)+'% '+y+'%');return 'polygon('+p.join(',')+')'}
 $$('.card').forEach(e=>e.style.setProperty('--deckle',deckle()));
 lights();renderGrid();renderWheel();go(location.hash==='#tombola'?'tombola':'cofres');
+(function(){const i=$('#intro');let done=false;
+ const end=()=>{if(done)return;done=true;i.classList.add('out');setTimeout(()=>i.classList.add('gone'),1200)};
+ i.addEventListener('click',end);addEventListener('keydown',function k(e){if(done)return removeEventListener('keydown',k);if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();end()}});
+ setTimeout(end,reduce?600:5200)})();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit()});
 })();
 </script>
