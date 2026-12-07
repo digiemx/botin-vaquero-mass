@@ -10,3 +10,10 @@ Al abrir aparece una presentación tipográfica de MASS Western Night. Al girar,
 Los premios se escriben desde el botón "Poner premios" y se guardan en el navegador donde se use.
 
 Publicado en https://botin-vaquero-mass.pages.dev/ (Cloudflare Pages, cuenta Proyectos Digie). Flujo: primero se sube aquí y después se publica en Cloudflare.
+
+## Guardado en la nube
+
+- `functions/api/state.js` guarda premios, nombres y avance en Cloudflare KV (`BOTIN`, ver `wrangler.toml`).
+- En la libreta (5 toques al farol derecho) se crea la clave de edición la primera vez; después, cada equipo que quiera editar la escribe una vez.
+- Quien abre el enlace sin clave ve lo último guardado, pero sus jugadas no se suben.
+- Publicar: `mkdir -p public && cp index.html public/ && npx wrangler@4 pages deploy --project-name botin-vaquero-mass --branch main`

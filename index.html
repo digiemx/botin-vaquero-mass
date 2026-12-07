@@ -115,6 +115,12 @@ footer #exnote,footer #b-setup{display:none}
 @media (min-width:1001px){footer{justify-content:center;position:relative}footer .tools{position:absolute;right:clamp(12px,2vw,40px);top:50%;transform:translateY(-50%)}}
 @media (max-width:700px){footer{justify-content:center}}
 #bk-h~#b-sound{margin-left:auto;margin-right:10px}
+.nube{flex:none;padding:12px 22px 14px;border-top:3px double rgba(43,20,8,.6);background:rgba(43,20,8,.07)}
+.nube p{margin:0 0 8px;font-size:15px;line-height:1.3}
+.nube .row{margin-bottom:6px}.nube .row:last-child{margin-bottom:0}
+.nube input[type=password]{flex:1;min-width:150px;font:500 16px var(--body);color:var(--ink);background:#fff7de;border:1.5px solid #8a6a35;border-radius:5px;padding:.4em .55em}
+.nube .sb{font-size:14px}.nube .msg{font-size:14px;min-height:1.2em;margin-bottom:6px}
+.nube b{font-size:15px}
 /* ---------- escena de apertura ---------- */
 .ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;
   background:radial-gradient(60% 55% at 50% 52%,rgba(120,60,10,.55),rgba(8,3,1,.94) 70%)}
@@ -580,6 +586,13 @@ body.zoom .wheelbox>svg.barrel{opacity:.1}
       <div class="row"><button class="sb go" id="w-save">Guardar ruleta</button><button class="sb" id="w-reset">Regresar las que ya salieron</button></div>
       <div class="msg" id="m-tombola"></div>
     </div>
+    <div class="nube" id="nube">
+      <div id="nb-off"><p><b>Guardado en la nube.</b> Actívalo para que tus cambios se vean en cualquier equipo que abra el enlace.</p>
+        <div class="row"><input type="password" id="nb-key" autocomplete="new-password" aria-label="Clave de edición"><button class="sb go" id="nb-go">Activar</button></div></div>
+      <div id="nb-on" hidden><div class="row"><b>Guardado en la nube activo en este equipo</b><button class="sb" id="nb-out">Quitar de este equipo</button></div></div>
+      <div class="msg" id="nb-msg"></div>
+      <div class="row"><button class="sb" id="bk-dl">Descargar respaldo</button><button class="sb" id="bk-up">Cargar respaldo</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
+    </div>
   </div>
 </div>
 
@@ -593,7 +606,26 @@ const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n
 function fresh(){return{chests:Array.from({length:27},(_,i)=>({p:EX[i%EX.length],o:0})),wheel:{items:NAMES.slice(),out:[],remove:true},sound:true,masked:false,example:true}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.chests)||!S.wheel)S=fresh();if(S.example&&S.chests.length===37)S.chests.length=27;if(S.wheel.items.join('|')===EX.slice(0,10).join('|')){S.wheel.items=NAMES.slice();S.wheel.out=[]}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---- guardado en la nube (/api/state). La clave vive solo en el equipo que la activó ---- */
+const SK='botin-vaquero-sync';let SY={};try{SY=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
+const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
+const cloudBody=()=>{const c=JSON.parse(JSON.stringify(S));delete c.sound;return c};
+let nbT=0,pBusy=false,pAgain=false,cloudMsg=()=>{};
+async function push(){if(!SY.key)return;if(pBusy){pAgain=true;return}pBusy=true;let st='ok';
+ try{const r=await fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({key:SY.key,state:cloudBody()})});
+  if(r.status===403){SY.key='';SY.dirty=false;st='bad'}
+  else if(r.ok){const j=await r.json();if(!j.rev)throw 0;SY.rev=j.rev;SY.dirty=false;SY.hasKey=true;SY.at=Date.now()}
+  else throw 0}
+ catch(e){SY.dirty=true;st='off'}
+ sySave();pBusy=false;cloudMsg(st);if(pAgain){pAgain=false;push()}}
+const save=()=>{saveLocal();if(SY.key){SY.dirty=true;sySave();clearTimeout(nbT);nbT=setTimeout(push,700)}};
+(async()=>{try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)return;const j=await r.json();SY.hasKey=!!j.hasKey;sySave();
+  if(SY.key&&SY.dirty){push();return}
+  if(j.state&&j.rev&&j.rev!==SY.rev&&Array.isArray(j.state.chests)&&j.state.wheel){const n=j.state;n.sound=S.sound;SY.rev=j.rev;sySave();
+   if(JSON.stringify(n)!==JSON.stringify(S)){S=n;saveLocal();location.reload();return}}
+  cloudMsg()}catch(e){}})();
+addEventListener('online',()=>{if(SY.key&&SY.dirty)push()});
 
 /* ---------- sonido ---------- */
 let AC;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
@@ -781,6 +813,23 @@ $('#w-reset').onclick=()=>{S.wheel.out=[];save();$('#m-tombola').textContent='To
 const sb=$('#b-sound');const sl=()=>sb.textContent='Sonido: '+(S.sound?'sí':'no');sl();
 sb.onclick=()=>{S.sound=!S.sound;save();sl();if(S.sound)sfx.tick()};
 $('#b-full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
+function nube(st){const on=!!SY.key;$('#nb-off').hidden=on;$('#nb-on').hidden=!on;
+ $('#nb-key').placeholder=SY.hasKey?'Clave de edición':'Crea una clave (mínimo 6)';$('#nb-go').textContent=SY.hasKey?'Activar en este equipo':'Crear clave y activar';
+ const m=$('#nb-msg');if(st==='bad')m.textContent='Clave incorrecta.';
+ else if(st==='off')m.textContent=on?'Sin conexión: quedó guardado en este equipo y se subirá al volver el internet.':'No se pudo conectar.';
+ else if(on)m.textContent=SY.dirty?'Subiendo cambios…':'Todo guardado'+(SY.at?' · '+new Date(SY.at).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'');
+ else m.textContent=''}
+cloudMsg=nube;nube();
+$('#nb-go').onclick=()=>{const k=$('#nb-key').value;if(k.length<6){$('#nb-msg').textContent='La clave debe tener al menos 6 caracteres.';return}
+ SY.key=k;SY.dirty=true;sySave();$('#nb-key').value='';nube();push()};
+$('#nb-key').onkeydown=e=>{if(e.key==='Enter')$('#nb-go').click()};
+$('#nb-out').onclick=()=>{SY.key='';SY.dirty=false;sySave();nube()};
+$('#bk-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cloudBody(),null,1)],{type:'application/json'}));
+ a.download='respaldo-botin-vaquero-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#bk-up').onclick=()=>$('#bk-file').click();
+$('#bk-file').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const n=JSON.parse(rd.result);
+  if(!n||!Array.isArray(n.chests)||!n.wheel||!Array.isArray(n.wheel.items))throw 0;if(!Array.isArray(n.wheel.out))n.wheel.out=[];n.sound=S.sound;S=n;save();renderBook();$('#nb-msg').textContent='Respaldo cargado.'}
+  catch(x){$('#nb-msg').textContent='Ese archivo no es un respaldo válido.'}e.target.value=''};rd.readAsText(fl)};
 (()=>{let n=0,t0=0;const tap=()=>{const t=Date.now();if(t-t0>1600)n=0;t0=t;if(++n>=5){n=0;$('#b-setup').click()}};
  const L=document.querySelector('.lantern.r');if(L)L.addEventListener('click',tap);
  const h=document.querySelector('header h1,.top h1');if(h)h.addEventListener('click',()=>{if(!L||getComputedStyle(L).display==='none')tap()});

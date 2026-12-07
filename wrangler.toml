@@ -1,0 +1,7 @@
+name = "botin-vaquero-mass"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[kv_namespaces]]
+binding = "BOTIN"
+id = "1d0ce1ff17204142824728f02387b6fa"
