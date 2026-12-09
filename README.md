@@ -14,6 +14,6 @@ Publicado en https://botin-vaquero-mass.pages.dev/ (Cloudflare Pages, cuenta Pro
 ## Guardado en la nube
 
 - `functions/api/state.js` guarda premios, nombres y avance en Cloudflare KV (`BOTIN`, ver `wrangler.toml`).
-- En la libreta (5 toques al farol derecho) se crea la clave de edición la primera vez; después, cada equipo que quiera editar la escribe una vez.
-- Quien abre el enlace sin clave ve lo último guardado, pero sus jugadas no se suben.
+- Sin clave: el candado es abrir la libreta (5 toques al farol derecho). El equipo que la abre sube sus cambios; "Guardar cofres" y "Guardar ruleta" los suben al momento.
+- Quien abre el enlace sin entrar a la libreta ve lo último guardado, pero sus jugadas no se suben.
 - Publicar: `mkdir -p public && cp index.html public/ && npx wrangler@4 pages deploy --project-name botin-vaquero-mass --branch main`
