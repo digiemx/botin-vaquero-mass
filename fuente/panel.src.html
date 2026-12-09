@@ -606,18 +606,19 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.chests)||!S.wheel)S=fresh();if(S.example&&S.chests.length===37)S.chests.length=27;if(S.wheel.items.join('|')===EX.slice(0,10).join('|')){S.wheel.items=NAMES.slice();S.wheel.out=[]}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---- guardado en la nube (/api/state). La clave vive solo en el equipo que la activó ---- */
+const API=(location.protocol==='file:'?'https://botin-vaquero-mass.pages.dev':'')+'/api/state';
 const SK='botin-vaquero-sync';let SY={};try{SY=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
 const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
 const cloudBody=()=>{const c=JSON.parse(JSON.stringify(S));delete c.sound;return c};
 let nbT=0,pBusy=false,pAgain=false,cloudMsg=()=>{};
 async function push(){if(!SY.ed)return;if(pBusy){pAgain=true;return}pBusy=true;let st='ok';
- try{const r=await fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:cloudBody()})});
+ try{const r=await fetch(API,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state:cloudBody()})});
   if(r.ok){const j=await r.json();if(!j.rev)throw 0;SY.rev=j.rev;SY.dirty=false;SY.hasKey=true;SY.at=Date.now()}
-  else throw 0}
- catch(e){SY.dirty=true;st='off'}
+  else throw r.status}
+ catch(e){SY.dirty=true;st='off';SY.err=typeof e==='number'?e:0}
  sySave();pBusy=false;cloudMsg(st);if(pAgain){pAgain=false;push()}return st}
 const save=()=>{saveLocal();if(SY.ed){SY.dirty=true;sySave();clearTimeout(nbT);nbT=setTimeout(push,700)}};
-(async()=>{try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)return;const j=await r.json();SY.hasKey=!!j.hasKey;sySave();
+(async()=>{try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)return;const j=await r.json();SY.hasKey=!!j.hasKey;sySave();
   if(SY.ed&&SY.dirty){push();return}
   if(j.state&&j.rev&&j.rev!==SY.rev&&Array.isArray(j.state.chests)&&j.state.wheel){const n=j.state;n.sound=S.sound;SY.rev=j.rev;sySave();
    if(JSON.stringify(n)!==JSON.stringify(S)){S=n;saveLocal();location.reload();return}}
@@ -817,7 +818,7 @@ function nube(st){const m=$('#nb-msg');
 cloudMsg=nube;nube();
 $('#b-setup').addEventListener('click',()=>{if(!SY.ed){SY.ed=true;sySave()}nube()});
 $('#c-save').onclick=async()=>{const m=$('#m-cofres');saveLocal();SY.ed=true;SY.dirty=true;sySave();clearTimeout(nbT);m.textContent='Guardando…';
- const st=await push();m.textContent=st==='off'?'Guardado en este equipo. Sin conexión: se subirá al volver el internet.':'Cofres guardados. Ya se ven en cualquier equipo que abra el enlace.'};
+ const st=await push();m.textContent=st==='off'?(SY.err?'No se pudo guardar en la nube (error '+SY.err+'). Quedó guardado en este equipo.':'Guardado en este equipo. No hubo conexión con la nube: se subirá al volver el internet.'):'Cofres guardados. Ya se ven en cualquier equipo que abra el enlace.'};
 $('#bk-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cloudBody(),null,1)],{type:'application/json'}));
  a.download='respaldo-botin-vaquero-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#bk-up').onclick=()=>$('#bk-file').click();
