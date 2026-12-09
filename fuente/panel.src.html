@@ -313,6 +313,9 @@ footer{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transpare
 .poster::after{inset:6px;width:auto;height:auto;border-radius:0;z-index:-1;pointer-events:none;border:1.5px solid rgba(60,30,10,.5);outline:1px solid rgba(60,30,10,.35);outline-offset:2.5px;
   background:radial-gradient(circle at 8px 8px,#f2f2f2 0 1.5px,#4a4a4a 2.5px 4.5px,rgba(0,0,0,.35) 5.5px,transparent 7px),radial-gradient(circle at calc(100% - 8px) 8px,#f2f2f2 0 1.5px,#4a4a4a 2.5px 4.5px,rgba(0,0,0,.35) 5.5px,transparent 7px)}
 .poster b{text-shadow:0 1px 0 rgba(255,240,200,.65)}
+.poster.turn b{font-size:calc(var(--cw)*.135);line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
+.poster.nudge{animation:nudge .5s ease-in-out}.poster.nudge i{color:#c41f12}
+@keyframes nudge{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-1.2deg)}45%{transform:translateX(6px) rotate(1.2deg)}70%{transform:translateX(-3px)}}
 .poster i::before{content:"★ ";color:#6b3a1b;font-size:.8em;vertical-align:.08em}
 .poster i::after{content:" ★";color:#6b3a1b;font-size:.8em;vertical-align:.08em}
 .poster span{border-top:3px double rgba(43,20,8,.55);margin-left:6%;margin-right:6%}
@@ -543,8 +546,8 @@ body.zoom .wheelbox>svg.barrel{opacity:.1}
 
 <!-- resultado de tómbola -->
 <div class="ov" id="won" role="dialog" aria-modal="true">
-  <div class="card"><small>★ LA RULETA DICE ★</small><strong id="w-text"></strong><u>MASS WESTERN NIGHT</u></div>
-  <div class="acts"><button class="btn alt" id="w-again">Continuar</button></div>
+  <div class="card"><small>★ LE TOCA ABRIR UN COFRE ★</small><strong id="w-text"></strong><u>MASS WESTERN NIGHT</u></div>
+  <div class="acts"><button class="btn alt" id="w-again">Elegir cofre</button><button class="link" id="w-skip">No está · girar otra vez</button></div>
 </div>
 
 <canvas id="fx"></canvas>
@@ -606,7 +609,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.chests)||!S.wheel)S=fresh();if(S.example&&S.chests.length===37)S.chests.length=27;if(S.wheel.items.join('|')===EX.slice(0,10).join('|')){S.wheel.items=NAMES.slice();S.wheel.out=[]}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---- guardado en la nube (/api/state). La clave vive solo en el equipo que la activó ---- */
-const API=(/(^|.)pages.dev$|^localhost$|^127.0.0.1$/.test(location.hostname)?'':'https://botin-vaquero-mass.pages.dev')+'/api/state';
+const API='/api/state';
 const SK='botin-vaquero-sync';let SY={};try{SY=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
 const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
 const cloudBody=()=>{const c=JSON.parse(JSON.stringify(S));delete c.sound;return c};
@@ -663,7 +666,7 @@ function lights(){const s=$('#lights'),W=s.clientWidth,H=s.clientHeight,n=Math.m
 const grid=$('#grid');
 const chestSvg=(i,open)=>`<svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="161" rx="90" ry="7" fill="#000" opacity=".5"/>${open?`<use href="#c-open"/><text class="num in" x="100" y="58">${i+1}</text><use href="#c-body"/>`:`<use href="#c-body"/><use href="#c-lid"/><use href="#c-lock"/><text class="num" x="100" y="64">${i+1}</text>`}</svg>`;
 function renderGrid(){const left=S.chests.filter(c=>!c.o).length;
- grid.innerHTML=`<div class="block"><svg class="cactus" viewBox="0 0 90 150" aria-hidden="true"><use href="#cactus"/></svg><div class="poster"><b>Cofre del botín</b><i>ELIGE EL TUYO</i><span>${left===0?'No queda ninguno':left===1?'Queda 1 cofre':'Quedan '+left+' cofres'}</span></div></div>`+
+ grid.innerHTML=`<div class="block"><svg class="cactus" viewBox="0 0 90 150" aria-hidden="true"><use href="#cactus"/></svg><div class="poster${S.turn?' turn':''}"><b>${S.turn?esc(S.turn):'Cofre del botín'}</b><i>${S.turn?'ELIGE TU COFRE':needSpin()?'PRIMERO GIRA LA RULETA':'ELIGE EL TUYO'}</i><span>${left===0?'No queda ninguno':left===1?'Queda 1 cofre':'Quedan '+left+' cofres'}</span></div></div>`+
  S.chests.map((c,i)=>`<button class="chest${c.o?' open':''}" data-i="${i}" aria-label="Cofre ${i+1}${c.o?', ya abierto':''}">${chestSvg(i,c.o)}</button>`).join('');
  $('#exnote').textContent=S.example?'Premios de ejemplo':'';fit()}
 function fit(){const b=$('#board'),cs=getComputedStyle(b),W=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),N=S.chests.length,R=.96;
@@ -671,25 +674,28 @@ function fit(){const b=$('#board'),cs=getComputedStyle(b),W=b.clientWidth-parseF
  for(let c=3;c<=14;c++){const sp=Math.min(3,c),rows=Math.ceil((N+sp)/c);let cw=W/c;if(rows*cw*R>H)cw=H/rows/R;if(cw>best.cw+.5)best={cw,c,sp}}
  if(best.cw<92){const c=Math.max(3,Math.floor(W/104));best={c,sp:Math.min(3,c),cw:W/c}}
  grid.style.setProperty('--cols',best.c);grid.style.setProperty('--span',best.sp);grid.style.setProperty('--cw',Math.floor(best.cw)+'px');grid.style.setProperty('--ch',Math.floor(best.cw*R)+'px')}
-grid.addEventListener('click',e=>{const b=e.target.closest('.chest');if(b)pick(+b.dataset.i)});
+const needSpin=()=>!S.turn&&S.wheel.items.some((_,i)=>!S.wheel.out.includes(i));
+grid.addEventListener('click',e=>{const b=e.target.closest('.chest');if(!b)return;const i=+b.dataset.i;
+ if(!S.chests[i].o&&needSpin()){const p=grid.querySelector('.poster');if(p){p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge')}try{sfx.tick()}catch(x){}return}
+ pick(i)});
 
 /* ---------- escena ---------- */
 const stage=$('#stage'),sc=$('#sc');let cur=-1,busy=false;
 function fitPrize(el,max){let f=max;el.style.fontSize=f+'px';const lim=innerHeight*.3;while(f>20&&(el.scrollHeight>lim||el.scrollWidth>el.clientWidth+1)){f-=3;el.style.fontSize=f+'px'}}
 function pick(i){cur=i;const c=S.chests[i],empty=!c.p.trim();
- $('#plate').textContent='Cofre '+(i+1);$('#s-num').textContent=i+1;$('#c-small').textContent='COFRE '+(i+1);
+ $('#plate').textContent='Cofre '+(i+1);$('#s-num').textContent=i+1;const who=c.o?(c.w||''):(S.turn||'');$('#c-small').textContent=(who?who.toUpperCase()+' · ':'')+'COFRE '+(i+1);fresh1=false;
  $('#c-em').textContent=empty?'¡Puro polvo, vaquero!':'¡Te llevas!';$('#c-prize').textContent=empty?'Este cofre venía vacío':c.p;
  stage.classList.remove('done');sc.className='sc'+(empty?' empty':'');void sc.offsetWidth;
  stage.classList.add('on');fitPrize($('#c-prize'),Math.min(96,innerHeight*.1));
- if(c.o){sc.classList.add('go');stage.classList.add('done');$('#a-pre').hidden=true;$('#a-post').hidden=false;$('#next-c').focus()}
+ if(c.o){sc.classList.add('go');stage.classList.add('done');$('#a-pre').hidden=true;$('#a-post').hidden=false;$('#next-c').textContent='Cerrar';$('#next-c').focus()}
  else{sc.classList.add('wait');$('#a-pre').hidden=false;$('#a-post').hidden=true;sfx.pick();$('#open').focus()}}
 function openChest(){if(busy||cur<0)return;busy=true;const c=S.chests[cur];$('#a-pre').hidden=true;sc.classList.remove('wait');void sc.offsetWidth;sc.classList.add('go');sfx.open();
- c.o=Date.now();save();
+ c.o=Date.now();if(S.turn){c.w=S.turn;fresh1=true}S.turn='';save();
  setTimeout(()=>{const r=sc.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.45,c.p.trim()?150:20,'coins')},700);
  setTimeout(()=>{stage.classList.add('done')},1050);
- setTimeout(()=>{$('#a-post').hidden=false;$('#next-c').focus();busy=false;renderGrid()},1900)}
+ setTimeout(()=>{$('#next-c').textContent=fresh1?'Volver a la ruleta':'Cerrar';$('#a-post').hidden=false;$('#next-c').focus();busy=false;renderGrid();syncTurn()},1900)}
 function closeStage(){if(busy)return;stage.classList.remove('on','done');sc.className='sc';cur=-1}
-$('#open').onclick=openChest;$('#other').onclick=closeStage;$('#next-c').onclick=closeStage;
+let fresh1=false;$('#open').onclick=openChest;$('#other').onclick=closeStage;$('#next-c').onclick=()=>{if(busy)return;const back=fresh1;fresh1=false;closeStage();if(back)goWipe('tombola')};
 
 
 /* ---------- tómbola ---------- */
@@ -725,7 +731,7 @@ function renderWheel(){const it=live(),n=it.length,R=222;let seg='',pegs='';
  const out=S.wheel.out.map(i=>S.wheel.items[i]).filter(x=>x!=null);
  $('#hist').innerHTML=out.length?out.slice().reverse().map(t=>'<li title="'+esc(t)+'">'+esc(t)+'</li>').join(''):'<li class="none">Todavía nadie.</li>';
  $('#hist-h').textContent='YA SALIERON'+(out.length?' · '+out.length+' DE '+S.wheel.items.length:'');
- $('#spin').disabled=!n}
+ $('#spin').disabled=!n&&!S.turn}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* mientras la ruleta se acerca, el barril lleva la transformación inversa, cuadro por cuadro y con la misma curva,
    para quedarse quieto en pantalla (las dos animaciones corren juntas, sin desfase) */
@@ -745,15 +751,15 @@ function zoomIn(){const w=$('#wheelbox');if(zoomed)return 0;zoomed=true;w.style.
 function zoomOut(){const w=$('#wheelbox');if(!zoomed)return;zoomed=false;w.style.transform='';document.body.classList.remove('zoom');barrelAnim(zS,{s:1,tx:0,ty:0});
  setTimeout(()=>{if(!zoomed)w.classList.remove('zoom')},1100)}
 addEventListener('resize',()=>{if(zoomed&&!spinning){zoomed=false;zoomIn()}});
-function spin(){const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
+function spin(){if(S.turn&&!spinning){goWipe('cofres');return}const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
  const s=360/n,k=rnd(n),target=-(k+.5)*s+(rnd(1000)/1000-.5)*s*.24,from=ang,base=Math.ceil(from/360)*360;let to=base+360*(6+rnd(3))+target;
  const T=reduce?900:7200,t0=performance.now(),rot=$('#disc');pS=s;if(!pOn&&!reduce){pOn=true;pT=t0;requestAnimationFrame(ptrLoop)}
  (function f(now){const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,4);ang=from+(to-from)*e;rot.style.transform=`rotate(${ang}deg)`;
   const idx=Math.floor(((((-ang)%360)+360)%360)/s);if(idx!==lastIdx){lastIdx=idx;sfx.tick();}
   if(t<1)return requestAnimationFrame(f);
   spinning=false;$('#wheelbox').classList.remove('spinning');const text=it[k],real=S.wheel.items.findIndex((x,i)=>x===text&&!(S.wheel.out.includes(i)));
-  S.wheel.out.push(real);save();
-  setTimeout(()=>{$('#w-text').textContent=text;$('#won').classList.add('on');fitPrize($('#w-text'),Math.min(110,innerHeight*.12));sfx.win();burst(innerWidth/2,innerHeight*.55,140,'confetti');$('#w-again').focus()},reduce?350:1300)
+  S.wheel.out.push(real);S.turn=S.chests.some(c=>!c.o)?text:'';save();
+  setTimeout(()=>{$('#w-text').textContent=text;$('#w-again').textContent=S.turn?'Elegir cofre':'Continuar';$('#w-skip').hidden=!S.turn;$('#won').classList.add('on');fitPrize($('#w-text'),Math.min(110,innerHeight*.12));sfx.win();burst(innerWidth/2,innerHeight*.55,140,'confetti');$('#w-again').focus()},reduce?350:1300)
  })(t0)}
 /* la flecha es una lengüeta con resorte: cada clavo la empuja y regresa oscilando */
 let pTh=0,pV=0,pOn=false,pS=360,pT=0;
@@ -768,8 +774,10 @@ function ptrLoop(now){const p=$('#pointer');if(!p){pOn=false;return}
 $('#spin').onclick=spin;
 /* motas de polvo en la luz */
 (function(){if(reduce)return;const m=document.createElement('div');m.className='motes';let s='';for(let i=0;i<16;i++)s+='<i style="left:'+(4+rnd(92))+'%;top:'+(18+rnd(70))+'%;--d:'+(9+rnd(10))+'s;--w:'+(2+rnd(3))+'px;animation-delay:-'+rnd(18)+'s"></i>';m.innerHTML=s;$('#app').appendChild(m)})();
-function closeWon(){$('#won').classList.remove('on');renderWheel();zoomOut()}
-$('#w-again').onclick=closeWon;
+function closeWon(){$('#won').classList.remove('on');renderWheel();zoomOut();syncTurn()}
+function syncTurn(){const b=$('#spin');if(b&&!spinning)b.innerHTML='<i>★</i> '+(S.turn?'Ir a los cofres':'¡Girar!')+' <i>★</i>';const e=$('#view-tombola .side .eb');if(e)e.textContent=S.turn?'Turno de '+S.turn:'Se busca ganador'}
+$('#w-again').onclick=()=>{const t=S.turn;closeWon();if(t){renderGrid();setTimeout(()=>goWipe('cofres'),reduce?0:650)}};
+$('#w-skip').onclick=()=>{S.turn='';save();closeWon();renderGrid()};
 
 /* ---------- navegación ---------- */
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
@@ -833,7 +841,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(setup.classList.con
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{lights();fit()},80)});
 function deckle(){const p=[],j=k=>(Math.random()*k).toFixed(2);for(let x=0;x<=100;x+=2)p.push(x+'% '+j(1.4)+'%');for(let y=5;y<=95;y+=5)p.push((100-j(.5))+'% '+y+'%');for(let x=100;x>=0;x-=2)p.push(x+'% '+(100-j(1.4))+'%');for(let y=95;y>=5;y-=5)p.push(j(.5)+'% '+y+'%');return 'polygon('+p.join(',')+')'}
 $$('.card,.side,#grid').forEach(e=>e.style.setProperty('--deckle',deckle()));
-lights();renderGrid();renderWheel();go(/^#(ruleta|tombola)$/.test(location.hash)?'tombola':'cofres');
+lights();renderGrid();renderWheel();syncTurn();go(/^#(ruleta|tombola)$/.test(location.hash)?'tombola':'cofres');
 (function(){const i=$('#intro');let done=false;
  const end=()=>{if(done)return;done=true;i.classList.add('out');setTimeout(()=>i.classList.add('gone'),1200)};
  i.addEventListener('click',end);addEventListener('keydown',function k(e){if(done)return removeEventListener('keydown',k);if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();end()}});
