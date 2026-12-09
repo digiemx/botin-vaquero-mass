@@ -731,7 +731,7 @@ function renderWheel(){const it=live(),n=it.length,R=222;let seg='',pegs='';
  const out=S.wheel.out.map(i=>S.wheel.items[i]).filter(x=>x!=null);
  $('#hist').innerHTML=out.length?out.slice().reverse().map(t=>'<li title="'+esc(t)+'">'+esc(t)+'</li>').join(''):'<li class="none">Todavía nadie.</li>';
  $('#hist-h').textContent='YA SALIERON'+(out.length?' · '+out.length+' DE '+S.wheel.items.length:'');
- $('#spin').disabled=!n&&!S.turn}
+ $('#spin').disabled=!n}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* mientras la ruleta se acerca, el barril lleva la transformación inversa, cuadro por cuadro y con la misma curva,
    para quedarse quieto en pantalla (las dos animaciones corren juntas, sin desfase) */
@@ -751,7 +751,7 @@ function zoomIn(){const w=$('#wheelbox');if(zoomed)return 0;zoomed=true;w.style.
 function zoomOut(){const w=$('#wheelbox');if(!zoomed)return;zoomed=false;w.style.transform='';document.body.classList.remove('zoom');barrelAnim(zS,{s:1,tx:0,ty:0});
  setTimeout(()=>{if(!zoomed)w.classList.remove('zoom')},1100)}
 addEventListener('resize',()=>{if(zoomed&&!spinning){zoomed=false;zoomIn()}});
-function spin(){if(S.turn&&!spinning){goWipe('cofres');return}const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
+function spin(){const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
  const s=360/n,k=rnd(n),target=-(k+.5)*s+(rnd(1000)/1000-.5)*s*.24,from=ang,base=Math.ceil(from/360)*360;let to=base+360*(6+rnd(3))+target;
  const T=reduce?900:7200,t0=performance.now(),rot=$('#disc');pS=s;if(!pOn&&!reduce){pOn=true;pT=t0;requestAnimationFrame(ptrLoop)}
  (function f(now){const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,4);ang=from+(to-from)*e;rot.style.transform=`rotate(${ang}deg)`;
@@ -775,7 +775,7 @@ $('#spin').onclick=spin;
 /* motas de polvo en la luz */
 (function(){if(reduce)return;const m=document.createElement('div');m.className='motes';let s='';for(let i=0;i<16;i++)s+='<i style="left:'+(4+rnd(92))+'%;top:'+(18+rnd(70))+'%;--d:'+(9+rnd(10))+'s;--w:'+(2+rnd(3))+'px;animation-delay:-'+rnd(18)+'s"></i>';m.innerHTML=s;$('#app').appendChild(m)})();
 function closeWon(){$('#won').classList.remove('on');renderWheel();zoomOut();syncTurn()}
-function syncTurn(){const b=$('#spin');if(b&&!spinning)b.innerHTML='<i>★</i> '+(S.turn?'Ir a los cofres':'¡Girar!')+' <i>★</i>';const e=$('#view-tombola .side .eb');if(e)e.textContent=S.turn?'Turno de '+S.turn:'Se busca ganador'}
+function syncTurn(){const b=$('#spin');if(b&&!spinning)b.innerHTML='<i>★</i> ¡Girar! <i>★</i>';const e=$('#view-tombola .side .eb');if(e)e.textContent=S.turn?'Turno de '+S.turn:'Se busca ganador'}
 $('#w-again').onclick=()=>{const t=S.turn;closeWon();if(t){renderGrid();setTimeout(()=>goWipe('cofres'),reduce?0:650)}};
 $('#w-skip').onclick=()=>{S.turn='';save();closeWon();renderGrid()};
 
