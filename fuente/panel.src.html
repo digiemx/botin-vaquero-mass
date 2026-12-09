@@ -606,7 +606,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.chests)||!S.wheel)S=fresh();if(S.example&&S.chests.length===37)S.chests.length=27;if(S.wheel.items.join('|')===EX.slice(0,10).join('|')){S.wheel.items=NAMES.slice();S.wheel.out=[]}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---- guardado en la nube (/api/state). La clave vive solo en el equipo que la activó ---- */
-const API=(location.protocol==='file:'?'https://botin-vaquero-mass.pages.dev':'')+'/api/state';
+const API=(/(^|.)pages.dev$|^localhost$|^127.0.0.1$/.test(location.hostname)?'':'https://botin-vaquero-mass.pages.dev')+'/api/state';
 const SK='botin-vaquero-sync';let SY={};try{SY=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
 const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
 const cloudBody=()=>{const c=JSON.parse(JSON.stringify(S));delete c.sound;return c};
