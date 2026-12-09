@@ -547,7 +547,7 @@ body.zoom .wheelbox>svg.barrel{opacity:.1}
 <!-- resultado de tómbola -->
 <div class="ov" id="won" role="dialog" aria-modal="true">
   <div class="card"><small>★ LE TOCA ABRIR UN COFRE ★</small><strong id="w-text"></strong><u>MASS WESTERN NIGHT</u></div>
-  <div class="acts"><button class="btn alt" id="w-again">Elegir cofre</button><button class="link" id="w-skip">No está · girar otra vez</button></div>
+  <div class="acts"><button class="btn alt" id="w-again">Elegir cofre</button><button class="link" id="w-skip">No está · regresa a la ruleta</button></div>
 </div>
 
 <canvas id="fx"></canvas>
@@ -690,7 +690,7 @@ function pick(i){cur=i;const c=S.chests[i],empty=!c.p.trim();
  if(c.o){sc.classList.add('go');stage.classList.add('done');$('#a-pre').hidden=true;$('#a-post').hidden=false;$('#next-c').textContent='Cerrar';$('#next-c').focus()}
  else{sc.classList.add('wait');$('#a-pre').hidden=false;$('#a-post').hidden=true;sfx.pick();$('#open').focus()}}
 function openChest(){if(busy||cur<0)return;busy=true;const c=S.chests[cur];$('#a-pre').hidden=true;sc.classList.remove('wait');void sc.offsetWidth;sc.classList.add('go');sfx.open();
- c.o=Date.now();if(S.turn){c.w=S.turn;fresh1=true}S.turn='';save();
+ c.o=Date.now();if(S.turn){c.w=S.turn;fresh1=true}S.turn='';delete S.turnI;save();
  setTimeout(()=>{const r=sc.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.45,c.p.trim()?150:20,'coins')},700);
  setTimeout(()=>{stage.classList.add('done')},1050);
  setTimeout(()=>{$('#next-c').textContent=fresh1?'Volver a la ruleta':'Cerrar';$('#a-post').hidden=false;$('#next-c').focus();busy=false;renderGrid();syncTurn()},1900)}
@@ -751,14 +751,17 @@ function zoomIn(){const w=$('#wheelbox');if(zoomed)return 0;zoomed=true;w.style.
 function zoomOut(){const w=$('#wheelbox');if(!zoomed)return;zoomed=false;w.style.transform='';document.body.classList.remove('zoom');barrelAnim(zS,{s:1,tx:0,ty:0});
  setTimeout(()=>{if(!zoomed)w.classList.remove('zoom')},1100)}
 addEventListener('resize',()=>{if(zoomed&&!spinning){zoomed=false;zoomIn()}});
-function spin(){const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
+function freeTurn(){if(!S.turn)return false;let i=Number.isInteger(S.turnI)&&S.wheel.items[S.turnI]===S.turn&&S.wheel.out.includes(S.turnI)?S.turnI:-1;
+ if(i<0){const o=S.wheel.out;for(let k=o.length-1;k>=0;k--)if(S.wheel.items[o[k]]===S.turn){i=o[k];break}}
+ if(i>=0)S.wheel.out=S.wheel.out.filter(x=>x!==i);S.turn='';delete S.turnI;save();return true}
+function spin(){if(!spinning&&freeTurn()){renderWheel();syncTurn();renderGrid()}const it=live(),n=it.length;if(spinning||!n)return;if(!zoomed){$('#spin').disabled=true;spinning=true;setTimeout(()=>{spinning=false;spin()},zoomIn());return}spinning=true;$('#wheelbox').classList.add('spinning');$('#spin').disabled=true;
  const s=360/n,k=rnd(n),target=-(k+.5)*s+(rnd(1000)/1000-.5)*s*.24,from=ang,base=Math.ceil(from/360)*360;let to=base+360*(6+rnd(3))+target;
  const T=reduce?900:7200,t0=performance.now(),rot=$('#disc');pS=s;if(!pOn&&!reduce){pOn=true;pT=t0;requestAnimationFrame(ptrLoop)}
  (function f(now){const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,4);ang=from+(to-from)*e;rot.style.transform=`rotate(${ang}deg)`;
   const idx=Math.floor(((((-ang)%360)+360)%360)/s);if(idx!==lastIdx){lastIdx=idx;sfx.tick();}
   if(t<1)return requestAnimationFrame(f);
   spinning=false;$('#wheelbox').classList.remove('spinning');const text=it[k],real=S.wheel.items.findIndex((x,i)=>x===text&&!(S.wheel.out.includes(i)));
-  S.wheel.out.push(real);S.turn=S.chests.some(c=>!c.o)?text:'';save();
+  S.wheel.out.push(real);S.turn=S.chests.some(c=>!c.o)?text:'';if(S.turn)S.turnI=real;else delete S.turnI;save();
   setTimeout(()=>{$('#w-text').textContent=text;$('#w-again').textContent=S.turn?'Elegir cofre':'Continuar';$('#w-skip').hidden=!S.turn;$('#won').classList.add('on');fitPrize($('#w-text'),Math.min(110,innerHeight*.12));sfx.win();burst(innerWidth/2,innerHeight*.55,140,'confetti');$('#w-again').focus()},reduce?350:1300)
  })(t0)}
 /* la flecha es una lengüeta con resorte: cada clavo la empuja y regresa oscilando */
@@ -777,7 +780,7 @@ $('#spin').onclick=spin;
 function closeWon(){$('#won').classList.remove('on');renderWheel();zoomOut();syncTurn()}
 function syncTurn(){const b=$('#spin');if(b&&!spinning)b.innerHTML='<i>★</i> ¡Girar! <i>★</i>';const e=$('#view-tombola .side .eb');if(e)e.textContent=S.turn?'Turno de '+S.turn:'Se busca ganador'}
 $('#w-again').onclick=()=>{const t=S.turn;closeWon();if(t){renderGrid();setTimeout(()=>goWipe('cofres'),reduce?0:650)}};
-$('#w-skip').onclick=()=>{S.turn='';save();closeWon();renderGrid()};
+$('#w-skip').onclick=()=>{freeTurn();closeWon();renderGrid()};
 
 /* ---------- navegación ---------- */
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
